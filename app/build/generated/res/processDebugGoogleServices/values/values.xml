@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gcm_defaultSenderId" translatable="false">907585750853</string>
+    <string name="google_api_key" translatable="false">AIzaSyB7xRkBhEKFdr60t1m5HQWrkHhyzL0jpN8</string>
+    <string name="google_app_id" translatable="false">1:907585750853:android:02d7d558b705b3427ca02c</string>
+    <string name="google_crash_reporting_api_key" translatable="false">AIzaSyB7xRkBhEKFdr60t1m5HQWrkHhyzL0jpN8</string>
+    <string name="google_storage_bucket" translatable="false">gameteractapp.firebasestorage.app</string>
+    <string name="project_id" translatable="false">gameteractapp</string>
+</resources>

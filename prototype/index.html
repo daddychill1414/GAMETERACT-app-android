@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GAMETERACT Prototype</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS (CDN) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        void: '#0D0B14',
+                        slate: '#1A1625',
+                        elevated: '#251F36',
+                        violet: '#7B61FF',
+                        neon: '#B854FF',
+                        muted: '#9E9AA7',
+                        bordercolor: '#2D2640',
+                        swipegreen: '#00E676',
+                        swipered: '#FF1744'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        heading: ['Outfit', 'sans-serif']
+                    },
+                    animation: {
+                        'glow': 'glow 2s ease-in-out infinite alternate',
+                    },
+                    keyframes: {
+                        glow: {
+                            '0%': { opacity: 0.4 },
+                            '100%': { opacity: 0.8 }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #050508;
+            background-image: 
+                linear-gradient(rgba(123, 97, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(123, 97, 255, 0.05) 1px, transparent 1px);
+            background-size: 30px 30px;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .gradient-text {
+            background: linear-gradient(90deg, #7B61FF, #B854FF);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Phone Frame */
+        .phone {
+            width: 375px;
+            height: 812px;
+            background: #0D0B14;
+            border-radius: 40px;
+            box-shadow: 0 0 0 12px #1c1c1f, 0 0 50px rgba(123, 97, 255, 0.2);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Notch */
+        .phone::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 150px;
+            height: 30px;
+            background: #1c1c1f;
+            border-bottom-left-radius: 20px;
+            border-bottom-right-radius: 20px;
+            z-index: 100;
+        }
+
+        /* Noise Overlay */
+        .noise {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            opacity: 0.03;
+            z-index: 99;
+            background-image: url('data:image/svg+xml;utf8,%3Csvg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"%3E%3Cfilter id="noiseFilter"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" stitchTiles="stitch"/%3E%3C/filter%3E%3Crect width="100%25" height="100%25" filter="url(%23noiseFilter)"/%3E%3C/svg%3E');
+        }
+
+        /* Screens */
+        .screen {
+            position: absolute;
+            inset: 0;
+            background: #0D0B14;
+            display: none;
+            flex-direction: column;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+        .screen::-webkit-scrollbar { display: none; }
+        
+        .screen.active {
+            display: flex;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Glowing Button */
+        .glowing-btn-container {
+            position: relative;
+            width: 100%;
+        }
+        .glowing-btn-glow {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, #7B61FF, #B854FF);
+            filter: blur(15px);
+            border-radius: 16px;
+            z-index: 0;
+        }
+        .glowing-btn {
+            position: relative;
+            width: 100%;
+            height: 56px;
+            background: #7B61FF;
+            color: white;
+            font-weight: 700;
+            border-radius: 16px;
+            z-index: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: transform 0.2s;
+            cursor: pointer;
+        }
+        .glowing-btn:active {
+            transform: scale(0.96);
+        }
+
+        /* Swipe Card */
+        .card-stack {
+            position: relative;
+            flex: 1;
+            margin: 20px;
+            perspective: 1000px;
+        }
+        .swipe-card {
+            position: absolute;
+            inset: 0;
+            background: #1A1625;
+            border: 1px solid #2D2640;
+            border-radius: 24px;
+            box-shadow: 0 8px 30px rgba(123, 97, 255, 0.15);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: grab;
+            user-select: none;
+        }
+        .swipe-card.dragging {
+            transition: none;
+            cursor: grabbing;
+        }
+        .card-next {
+            transform: scale(0.92) translateY(10px);
+            opacity: 0.8;
+            z-index: 1;
+        }
+        .card-top {
+            z-index: 2;
+        }
+        
+        .overlay-indicator {
+            position: absolute;
+            top: 30px;
+            padding: 8px 16px;
+            border: 3px solid;
+            border-radius: 8px;
+            font-size: 24px;
+            font-weight: 800;
+            opacity: 0;
+            z-index: 10;
+        }
+        .overlay-nope { right: 30px; color: #FF1744; border-color: #FF1744; transform: rotate(15deg); }
+        .overlay-like { left: 30px; color: #00E676; border-color: #00E676; transform: rotate(-15deg); }
+
+        /* Bottom Nav */
+        .bottom-nav {
+            height: 80px;
+            background: #1A1625;
+            border-top: 1px solid #2D2640;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding-bottom: 20px;
+            z-index: 50;
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #9E9AA7;
+            font-size: 10px;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        .nav-item.active {
+            color: #7B61FF;
+        }
+        .nav-icon { font-size: 24px; margin-bottom: 4px; }
+
+        /* Inputs */
+        .input-field {
+            width: 100%;
+            background: #251F36;
+            border: 1px solid #2D2640;
+            border-radius: 16px;
+            padding: 16px;
+            color: white;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .input-field:focus {
+            border-color: #7B61FF;
+        }
+
+        /* Utils */
+        .avatar {
+            width: 64px; height: 64px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #7B61FF, #B854FF);
+            display: flex; justify-content: center; align-items: center;
+            font-weight: bold; font-size: 24px;
+        }
+        .chip {
+            background: #1A1625;
+            border: 1px solid rgba(123, 97, 255, 0.5);
+            padding: 6px 12px;
+            border-radius: 20px;
+            color: #7B61FF;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        /* Match Popup */
+        #matchPopup {
+            position: absolute; inset: 0;
+            background: rgba(13, 11, 20, 0.95);
+            z-index: 100;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .chat-bubble {
+            max-width: 80%;
+            padding: 12px 16px;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        .chat-mine {
+            background: #7B61FF;
+            border-radius: 16px 16px 4px 16px;
+            align-self: flex-end;
+        }
+        .chat-theirs {
+            background: #251F36;
+            border-radius: 16px 16px 16px 4px;
+            align-self: flex-start;
+        }
+    </style>
+</head>
+<body>
+    <div class="fixed top-10 left-10 text-white opacity-50">
+        <h1 class="font-heading font-bold text-2xl tracking-wider">GAMETERACT</h1>
+        <p class="text-sm tracking-widest uppercase">Interactive Prototype</p>
+    </div>
+
+    <div class="phone">
+        <div class="noise"></div>
+
+        <!-- AUTH LANDING -->
+        <div id="screenAuth" class="screen active p-8 justify-center items-center">
+            <div class="text-6xl mb-6">🎮</div>
+            <h1 class="font-heading font-bold text-4xl gradient-text mb-2 tracking-tighter">GAMETERACT</h1>
+            <p class="text-muted text-lg mb-16">Connect. Play. Dominate.</p>
+            
+            <p class="mb-6 font-medium">Do you have an account?</p>
+            
+            <div class="glowing-btn-container mb-4" onclick="nav('screenSignIn')">
+                <div class="glowing-btn-glow animate-glow"></div>
+                <div class="glowing-btn">Yes, Sign In</div>
+            </div>
+            <div class="glowing-btn-container" onclick="nav('screenOnboarding')">
+                <div class="glowing-btn-glow animate-glow" style="opacity: 0.2"></div>
+                <div class="glowing-btn bg-slate border border-bordercolor text-white">No, Create Account</div>
+            </div>
+        </div>
+
+        <!-- SIGN IN -->
+        <div id="screenSignIn" class="screen p-8 pt-16">
+            <div class="text-muted mb-8 cursor-pointer" onclick="nav('screenAuth')">← Back</div>
+            <p class="text-muted">Welcome back</p>
+            <h1 class="font-heading font-bold text-4xl gradient-text mb-10">Sign In</h1>
+            
+            <input type="text" class="input-field mb-4" placeholder="Email">
+            <input type="password" class="input-field mb-10" placeholder="Password">
+            
+            <div class="glowing-btn-container" onclick="nav('screenStack')">
+                <div class="glowing-btn-glow animate-glow"></div>
+                <div class="glowing-btn">SIGN IN</div>
+            </div>
+        </div>
+
+        <!-- ONBOARDING (Simplified 1-step demo) -->
+        <div id="screenOnboarding" class="screen p-8 pt-16">
+            <div class="flex items-center justify-between mb-2">
+                <div class="text-muted cursor-pointer" onclick="nav('screenAuth')">←</div>
+                <div class="text-muted text-xs">Step 1 of 5</div>
+            </div>
+            <div class="w-full h-1 bg-elevated rounded-full mb-8">
+                <div class="h-full w-1/5 bg-violet rounded-full"></div>
+            </div>
+
+            <p class="text-muted text-xl font-heading">Choose your</p>
+            <h1 class="font-heading font-bold text-4xl gradient-text mb-2">Gamer Tag</h1>
+            <p class="text-muted text-sm mb-8">This is how other players will find you.</p>
+
+            <input type="text" class="input-field mb-2" placeholder="e.g. ShadowBlade_42" value="ProSniper99">
+            <p class="text-violet text-xs mb-auto text-right">11/20 characters</p>
+
+            <div class="mt-auto pt-10">
+                <div class="glowing-btn-container" onclick="nav('screenStack')">
+                    <div class="glowing-btn-glow animate-glow"></div>
+                    <div class="glowing-btn">NEXT →</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- STACK SCREEN -->
+        <div id="screenStack" class="screen pb-20">
+            <div class="pt-16 px-6 pb-2">
+                <h1 class="font-heading font-bold text-3xl gradient-text">THE STACK</h1>
+                <p class="text-muted text-sm">Swipe right to squad up</p>
+            </div>
+
+            <div class="card-stack" id="cardStack">
+                <!-- Cards injected via JS -->
+            </div>
+
+            <div class="flex justify-center items-center gap-8 mb-8 mt-auto px-6 pb-6">
+                <div class="w-16 h-16 rounded-full bg-slate flex justify-center items-center text-swipered text-2xl shadow-lg border border-bordercolor cursor-pointer active:scale-95 transition-transform" onclick="simulateSwipe('left')">✖</div>
+                <div class="w-20 h-20 rounded-full bg-violet flex justify-center items-center text-white text-3xl shadow-[0_0_20px_rgba(123,97,255,0.4)] cursor-pointer active:scale-95 transition-transform" onclick="simulateSwipe('right')">♥</div>
+            </div>
+
+            <!-- Bottom Nav -->
+            <div class="bottom-nav">
+                <div class="nav-item active">
+                    <div class="nav-icon">🃏</div>
+                    <span>Stack</span>
+                </div>
+                <div class="nav-item" onclick="nav('screenLobby')">
+                    <div class="nav-icon">💬</div>
+                    <span>Lobby</span>
+                </div>
+                <div class="nav-item" onclick="nav('screenProfile')">
+                    <div class="nav-icon">👤</div>
+                    <span>Profile</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- LOBBY SCREEN -->
+        <div id="screenLobby" class="screen pb-20">
+            <div class="pt-16 px-6 pb-6">
+                <h1 class="font-heading font-bold text-3xl gradient-text">THE LOBBY</h1>
+                <p class="text-muted text-sm">Your squad awaits</p>
+            </div>
+
+            <div class="px-4 flex flex-col gap-3 overflow-y-auto">
+                <div class="bg-slate p-4 rounded-2xl border border-bordercolor flex items-center cursor-pointer active:scale-[0.98] transition-transform" onclick="nav('screenChat')">
+                    <div class="relative mr-4">
+                        <div class="avatar w-14 h-14 text-sm" style="background: linear-gradient(135deg, #FF3366, #FF9933)">NP</div>
+                        <div class="absolute bottom-0 right-0 w-3.5 h-3.5 bg-swipegreen border-2 border-slate rounded-full"></div>
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="font-bold text-white">NeonPhantom</span>
+                            <span class="text-xs text-muted">Just now</span>
+                        </div>
+                        <div class="flex items-center text-sm">
+                            <span class="mr-1">🎮</span>
+                            <span class="text-violet font-semibold">New match! Say hi.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-slate p-4 rounded-2xl border border-bordercolor flex items-center">
+                    <div class="relative mr-4">
+                        <div class="avatar w-14 h-14 text-sm" style="background: linear-gradient(135deg, #33CCFF, #3366FF)">FM</div>
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="font-bold text-white">FragMaster99</span>
+                            <span class="text-xs text-muted">Yesterday</span>
+                        </div>
+                        <div class="flex items-center text-sm">
+                            <span class="mr-1">🖥️</span>
+                            <span class="text-muted truncate">gg let's run it back tomorrow</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Nav -->
+            <div class="bottom-nav">
+                <div class="nav-item" onclick="nav('screenStack')">
+                    <div class="nav-icon">🃏</div>
+                    <span>Stack</span>
+                </div>
+                <div class="nav-item active">
+                    <div class="nav-icon">💬</div>
+                    <span>Lobby</span>
+                </div>
+                <div class="nav-item" onclick="nav('screenProfile')">
+                    <div class="nav-icon">👤</div>
+                    <span>Profile</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- CHAT SCREEN -->
+        <div id="screenChat" class="screen">
+            <div class="h-20 bg-slate flex items-center px-4 pt-8 border-b border-bordercolor shrink-0">
+                <div class="text-white text-xl mr-4 cursor-pointer" onclick="nav('screenLobby')">←</div>
+                <div class="avatar w-8 h-8 text-xs mr-3" style="background: linear-gradient(135deg, #FF3366, #FF9933)">NP</div>
+                <span class="font-bold">NeonPhantom</span>
+            </div>
+
+            <div class="flex-1 p-4 flex flex-col overflow-y-auto">
+                <div class="text-xs text-muted text-center mb-6">Matched Today</div>
+                
+                <div class="chat-bubble chat-theirs">yo what's up! 🎮</div>
+                <div class="chat-bubble chat-mine">hey! down for some Apex?</div>
+                <div class="chat-bubble chat-theirs">let's gooo, I main Wraith</div>
+                <div class="chat-bubble chat-mine">perfect, I play Lifeline. we got heals covered 😤</div>
+            </div>
+
+            <div class="p-4 bg-slate border-t border-bordercolor flex items-center shrink-0 pb-8">
+                <input type="text" class="input-field py-3 px-4 rounded-full flex-1" placeholder="Say something...">
+                <div class="w-12 h-12 bg-violet rounded-full ml-3 flex justify-center items-center cursor-pointer">
+                    <span class="text-white">➤</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- PROFILE SCREEN -->
+        <div id="screenProfile" class="screen pb-20">
+            <div class="pt-16 px-6 pb-6">
+                <h1 class="font-heading font-bold text-3xl gradient-text mb-8">PROFILE</h1>
+                
+                <div class="flex flex-col items-center mb-8">
+                    <div class="w-28 h-28 rounded-full bg-slate border-4 border-violet flex justify-center items-center text-4xl font-bold text-white mb-4" style="background: linear-gradient(135deg, #7B61FF, #33CCFF)">
+                        PS
+                    </div>
+                    <h2 class="text-2xl font-bold">ProSniper99</h2>
+                    <p class="text-muted">🖥️ PC</p>
+                </div>
+
+                <div class="bg-elevated border border-bordercolor rounded-2xl p-4 mb-4">
+                    <h3 class="text-xs text-muted tracking-[2px] mb-3">BIO</h3>
+                    <p class="text-sm text-white/90">Clicking heads and taking names. Looking for a duo to grind ranked. No toxic players plz.</p>
+                </div>
+
+                <div class="bg-elevated border border-bordercolor rounded-2xl p-4 mb-8">
+                    <h3 class="text-xs text-muted tracking-[2px] mb-3">TOP GAMES</h3>
+                    <div class="flex gap-2 flex-wrap">
+                        <div class="chip">Valorant</div>
+                        <div class="chip">CS2</div>
+                        <div class="chip">Apex Legends</div>
+                    </div>
+                </div>
+
+                <div class="glowing-btn-container" onclick="nav('screenAuth')">
+                    <div class="glowing-btn bg-slate text-swipered border border-bordercolor">LOG OUT</div>
+                </div>
+            </div>
+
+            <!-- Bottom Nav -->
+            <div class="bottom-nav">
+                <div class="nav-item" onclick="nav('screenStack')">
+                    <div class="nav-icon">🃏</div>
+                    <span>Stack</span>
+                </div>
+                <div class="nav-item" onclick="nav('screenLobby')">
+                    <div class="nav-icon">💬</div>
+                    <span>Lobby</span>
+                </div>
+                <div class="nav-item active">
+                    <div class="nav-icon">👤</div>
+                    <span>Profile</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- MATCH POPUP -->
+        <div id="matchPopup">
+            <div class="text-8xl mb-6">🎮</div>
+            <h1 class="font-heading font-bold text-4xl gradient-text mb-4">IT'S A MATCH!</h1>
+            <p class="text-muted text-lg mb-12">You and your new teammate are ready to squad up!</p>
+            
+            <div class="glowing-btn-container mb-4" onclick="nav('screenLobby'); document.getElementById('matchPopup').style.display='none';">
+                <div class="glowing-btn-glow animate-glow"></div>
+                <div class="glowing-btn">GO TO LOBBY</div>
+            </div>
+            <div class="text-violet font-bold py-4 cursor-pointer" onclick="document.getElementById('matchPopup').style.display='none'">Keep Swiping</div>
+        </div>
+
+    </div>
+
+    <script>
+        // Navigation
+        function nav(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        // Swipe Cards Logic
+        const profiles = [
+            { name: "NeonPhantom", platform: "🎮 PlayStation", games: ["Apex Legends", "Fortnite"], bio: "Let's get this dub. Wraith main.", initials: "NP", color1: "#FF3366", color2: "#FF9933" },
+            { name: "CyberViper", platform: "🟢 Xbox", games: ["Halo", "Destiny 2"], bio: "Raids all weekend.", initials: "CV", color1: "#33CCFF", color2: "#3366FF" },
+            { name: "ShadowBlade_42", platform: "🖥️ PC", games: ["Valorant", "CS2"], bio: "Entry fragger. Comm hard.", initials: "SB", color1: "#00E676", color2: "#00B0FF" }
+        ];
+
+        const stackContainer = document.getElementById('cardStack');
+        let cardElements = [];
+
+        function renderCards() {
+            stackContainer.innerHTML = '';
+            profiles.forEach((p, i) => {
+                const card = document.createElement('div');
+                card.className = `swipe-card ${i === 0 ? 'card-top' : 'card-next'}`;
+                card.innerHTML = `
+                    <div class="overlay-indicator overlay-nope">NOPE</div>
+                    <div class="overlay-indicator overlay-like">SQUAD UP</div>
+                    <div class="p-6 h-full flex flex-col">
+                        <div class="flex items-center mb-6">
+                            <div class="w-16 h-16 rounded-full flex justify-center items-center text-xl font-bold text-white mr-4 shadow-lg" style="background: linear-gradient(135deg, ${p.color1}, ${p.color2})">${p.initials}</div>
+                            <div>
+                                <h2 class="text-2xl font-bold text-white">${p.name}</h2>
+                                <p class="text-muted text-sm">${p.platform}</p>
+                            </div>
+                        </div>
+                        
+                        <h3 class="text-xs text-muted tracking-[2px] mb-2">TOP GAMES</h3>
+                        <div class="flex gap-2 flex-wrap mb-6">
+                            ${p.games.map(g => `<div class="chip">${g}</div>`).join('')}
+                        </div>
+
+                        <h3 class="text-xs text-muted tracking-[2px] mb-3">PLAYSTYLE</h3>
+                        <div class="flex flex-col gap-3 mb-6">
+                            <div>
+                                <div class="flex justify-between text-xs mb-1"><span>⚔️ Aggression</span><span class="text-violet">85%</span></div>
+                                <div class="w-full h-2 bg-elevated rounded-full"><div class="w-[85%] h-full bg-gradient-to-r from-violet to-neon rounded-full"></div></div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs mb-1"><span>🤝 Teamwork</span><span class="text-violet">70%</span></div>
+                                <div class="w-full h-2 bg-elevated rounded-full"><div class="w-[70%] h-full bg-gradient-to-r from-violet to-neon rounded-full"></div></div>
+                            </div>
+                        </div>
+
+                        <h3 class="text-xs text-muted tracking-[2px] mb-1">BIO</h3>
+                        <p class="text-sm text-white/80">${p.bio}</p>
+                    </div>
+                `;
+                stackContainer.insertBefore(card, stackContainer.firstChild);
+                cardElements.unshift(card);
+            });
+            initDrag();
+        }
+
+        let isDragging = false;
+        let startX = 0;
+        let currentX = 0;
+        let swipeCount = 0;
+
+        function initDrag() {
+            if (cardElements.length === 0) return;
+            const topCard = cardElements[0];
+
+            topCard.addEventListener('mousedown', dragStart);
+            document.addEventListener('mousemove', drag);
+            document.addEventListener('mouseup', dragEnd);
+
+            topCard.addEventListener('touchstart', e => dragStart(e.touches[0]));
+            document.addEventListener('touchmove', e => drag(e.touches[0]));
+            document.addEventListener('touchend', dragEnd);
+        }
+
+        function dragStart(e) {
+            isDragging = true;
+            startX = e.clientX;
+            const topCard = cardElements[0];
+            topCard.classList.add('dragging');
+        }
+
+        function drag(e) {
+            if (!isDragging) return;
+            currentX = e.clientX - startX;
+            const topCard = cardElements[0];
+            
+            const rotate = currentX * 0.05;
+            topCard.style.transform = `translateX(${currentX}px) rotate(${rotate}deg)`;
+
+            // Opacity of overlays
+            const nopeOverlay = topCard.querySelector('.overlay-nope');
+            const likeOverlay = topCard.querySelector('.overlay-like');
+            
+            if (currentX > 0) {
+                likeOverlay.style.opacity = Math.min(currentX / 100, 1);
+                nopeOverlay.style.opacity = 0;
+            } else {
+                nopeOverlay.style.opacity = Math.min(Math.abs(currentX) / 100, 1);
+                likeOverlay.style.opacity = 0;
+            }
+        }
+
+        function dragEnd() {
+            if (!isDragging) return;
+            isDragging = false;
+            
+            const topCard = cardElements[0];
+            topCard.classList.remove('dragging');
+
+            if (currentX > 100) {
+                swipe('right');
+            } else if (currentX < -100) {
+                swipe('left');
+            } else {
+                topCard.style.transform = '';
+                topCard.querySelector('.overlay-nope').style.opacity = 0;
+                topCard.querySelector('.overlay-like').style.opacity = 0;
+            }
+            currentX = 0;
+        }
+
+        function swipe(direction) {
+            const topCard = cardElements.shift();
+            const endX = direction === 'right' ? window.innerWidth : -window.innerWidth;
+            topCard.style.transform = `translateX(${endX}px) rotate(${direction === 'right' ? 30 : -30}deg)`;
+            
+            setTimeout(() => {
+                topCard.remove();
+                if (cardElements.length > 0) {
+                    cardElements[0].className = 'swipe-card card-top';
+                    initDrag();
+                } else {
+                    stackContainer.innerHTML = '<div class="h-full flex flex-col justify-center items-center text-muted"><div class="text-6xl mb-4">🎮</div><p>No more players</p></div>';
+                }
+            }, 300);
+
+            swipeCount++;
+            if (direction === 'right' && swipeCount === 1) {
+                setTimeout(() => {
+                    document.getElementById('matchPopup').style.display = 'flex';
+                }, 400);
+            }
+        }
+
+        window.simulateSwipe = function(dir) {
+            if (cardElements.length === 0) return;
+            const topCard = cardElements[0];
+            const overlay = dir === 'right' ? topCard.querySelector('.overlay-like') : topCard.querySelector('.overlay-nope');
+            overlay.style.opacity = 1;
+            swipe(dir);
+        };
+
+        // Init
+        renderCards();
+    </script>
+</body>
+</html>

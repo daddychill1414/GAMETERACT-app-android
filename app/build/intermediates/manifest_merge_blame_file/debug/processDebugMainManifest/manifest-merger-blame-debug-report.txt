@@ -1,0 +1,352 @@
+1<?xml version="1.0" encoding="utf-8"?>
+2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+3    package="com.gameteract.app"
+4    android:versionCode="1"
+5    android:versionName="1.0.0" >
+6
+7    <uses-sdk
+7-->INJECTED
+8        android:minSdkVersion="26"
+8-->INJECTED
+9        android:targetSdkVersion="36" />
+9-->INJECTED
+10
+11    <!-- Required for Firebase Auth, Firestore -->
+12    <uses-permission android:name="android.permission.INTERNET" />
+12-->C:\Users\ranie\.gemini\antigravity\scratch\GAMETERACT\app\src\main\AndroidManifest.xml:6:5-67
+12-->C:\Users\ranie\.gemini\antigravity\scratch\GAMETERACT\app\src\main\AndroidManifest.xml:6:22-64
+13    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+13-->C:\Users\ranie\.gemini\antigravity\scratch\GAMETERACT\app\src\main\AndroidManifest.xml:7:5-79
+13-->C:\Users\ranie\.gemini\antigravity\scratch\GAMETERACT\app\src\main\AndroidManifest.xml:7:22-76
+14    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+14-->[com.google.firebase:firebase-messaging:24.0.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\87f79f16366cc022dbeda692b2ed7f20\transformed\firebase-messaging-24.0.0\AndroidManifest.xml:23:5-77
+14-->[com.google.firebase:firebase-messaging:24.0.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\87f79f16366cc022dbeda692b2ed7f20\transformed\firebase-messaging-24.0.0\AndroidManifest.xml:23:22-74
+15    <uses-permission android:name="android.permission.WAKE_LOCK" /> <!-- Required by older versions of Google Play services to create IID tokens -->
+15-->[com.google.firebase:firebase-messaging:24.0.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\87f79f16366cc022dbeda692b2ed7f20\transformed\firebase-messaging-24.0.0\AndroidManifest.xml:24:5-68
+15-->[com.google.firebase:firebase-messaging:24.0.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\87f79f16366cc022dbeda692b2ed7f20\transformed\firebase-messaging-24.0.0\AndroidManifest.xml:24:22-65
+16    <uses-permission android:name="com.google.android.c2dm.permission.RECEIVE" />
+16-->[com.google.firebase:firebase-messaging:24.0.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\87f79f16366cc022dbeda692b2ed7f20\transformed\firebase-messaging-24.0.0\AndroidManifest.xml:26:5-82
+16-->[com.google.firebase:firebase-messaging:24.0.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\87f79f16366cc022dbeda692b2ed7f20\transformed\firebase-messaging-24.0.0\AndroidManifest.xml:26:22-79
+17
+18    <permission
+18-->[androidx.core:core:1.16.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\8774f39b629f27423dcf4dfc36ca0d0e\transformed\core-1.16.0\AndroidManifest.xml:22:5-24:47
+19        android:name="com.gameteract.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+19-->[androidx.core:core:1.16.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\8774f39b629f27423dcf4dfc36ca0d0e\transformed\core-1.16.0\AndroidManifest.xml:23:9-81
+20        android:protectionLevel="signature" />
+20-->[androidx.core:core:1.16.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\8774f39b629f27423dcf4dfc36ca0d0e\transformed\core-1.16.0\AndroidManifest.xml:24:9-44
+21
+22    <uses-permission android:name="com.gameteract.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
+22-->[androidx.core:core:1.16.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\8774f39b629f27423dcf4dfc36ca0d0e\transformed\core-1.16.0\AndroidManifest.xml:26:5-97
+22-->[androidx.core:core:1.16.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\8774f39b629f27423dcf4dfc36ca0d0e\transformed\core-1.16.0\AndroidManifest.xml:26:22-94
+23
+24    <application
+24-->C:\Users\ranie\.gemini\antigravity\scratch\GAMETERACT\app\src\main\AndroidManifest.xml:9:5-34:19
+25        android:name="com.gameteract.app.GameteractApp"
+25-->C:\Users\ranie\.gemini\antigravity\scratch\GAMETERACT\app\src\main\AndroidManifest.xml:10:9-38
+26        android:allowBackup="true"
+26-->C:\Users\ranie\.gemini\antigravity\scratch\GAMETERACT\app\src\main\AndroidManifest.xml:11:9-35
+27        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+27-->[androidx.core:core:1.16.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\8774f39b629f27423dcf4dfc36ca0d0e\transformed\core-1.16.0\AndroidManifest.xml:28:18-86
+28        android:debuggable="true"
+29        android:extractNativeLibs="false"
+29-->INJECTED
+30        android:icon="@drawable/ic_launcher_gt"
+30-->C:\Users\ranie\.gemini\antigravity\scratch\GAMETERACT\app\src\main\AndroidManifest.xml:12:9-48
+31        android:label="@string/app_name"
+31-->C:\Users\ranie\.gemini\antigravity\scratch\GAMETERACT\app\src\main\AndroidManifest.xml:13:9-41
+32        android:supportsRtl="true"
+32-->C:\Users\ranie\.gemini\antigravity\scratch\GAMETERACT\app\src\main\AndroidManifest.xml:14:9-35
+33        android:testOnly="true"
+34        android:theme="@style/Theme.Gameteract" >
+34-->C:\Users\ranie\.gemini\antigravity\scratch\GAMETERACT\app\src\main\AndroidManifest.xml:15:9-48
+35        <activity
+35-->C:\Users\ranie\.gemini\antigravity\scratch\GAMETERACT\app\src\main\AndroidManifest.xml:17:9-25:20
+36            android:name="com.gameteract.app.MainActivity"
+36-->C:\Users\ranie\.gemini\antigravity\scratch\GAMETERACT\app\src\main\AndroidManifest.xml:18:13-41
+37            android:exported="true"
+37-->C:\Users\ranie\.gemini\antigravity\scratch\GAMETERACT\app\src\main\AndroidManifest.xml:19:13-36
+38            android:theme="@style/Theme.Gameteract" >
+38-->C:\Users\ranie\.gemini\antigravity\scratch\GAMETERACT\app\src\main\AndroidManifest.xml:20:13-52
+39            <intent-filter>
+39-->C:\Users\ranie\.gemini\antigravity\scratch\GAMETERACT\app\src\main\AndroidManifest.xml:21:13-24:29
+40                <action android:name="android.intent.action.MAIN" />
+40-->C:\Users\ranie\.gemini\antigravity\scratch\GAMETERACT\app\src\main\AndroidManifest.xml:22:17-69
+40-->C:\Users\ranie\.gemini\antigravity\scratch\GAMETERACT\app\src\main\AndroidManifest.xml:22:25-66
+41
+42                <category android:name="android.intent.category.LAUNCHER" />
+42-->C:\Users\ranie\.gemini\antigravity\scratch\GAMETERACT\app\src\main\AndroidManifest.xml:23:17-77
+42-->C:\Users\ranie\.gemini\antigravity\scratch\GAMETERACT\app\src\main\AndroidManifest.xml:23:27-74
+43            </intent-filter>
+44        </activity>
+45
+46        <service
+46-->C:\Users\ranie\.gemini\antigravity\scratch\GAMETERACT\app\src\main\AndroidManifest.xml:27:9-33:19
+47            android:name="com.gameteract.app.service.GameteractMessagingService"
+47-->C:\Users\ranie\.gemini\antigravity\scratch\GAMETERACT\app\src\main\AndroidManifest.xml:28:13-63
+48            android:exported="false" >
+48-->C:\Users\ranie\.gemini\antigravity\scratch\GAMETERACT\app\src\main\AndroidManifest.xml:29:13-37
+49            <intent-filter>
+49-->C:\Users\ranie\.gemini\antigravity\scratch\GAMETERACT\app\src\main\AndroidManifest.xml:30:13-32:29
+50                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+50-->C:\Users\ranie\.gemini\antigravity\scratch\GAMETERACT\app\src\main\AndroidManifest.xml:31:17-78
+50-->C:\Users\ranie\.gemini\antigravity\scratch\GAMETERACT\app\src\main\AndroidManifest.xml:31:25-75
+51            </intent-filter>
+52        </service>
+53
+54        <activity
+54-->[androidx.compose.ui:ui-tooling-android:1.11.2] C:\Users\ranie\.gradle\caches\9.4.1\transforms\44f893101433b84fa2c6f9b74fb90606\transformed\ui-tooling\AndroidManifest.xml:23:9-25:39
+55            android:name="androidx.compose.ui.tooling.PreviewActivity"
+55-->[androidx.compose.ui:ui-tooling-android:1.11.2] C:\Users\ranie\.gradle\caches\9.4.1\transforms\44f893101433b84fa2c6f9b74fb90606\transformed\ui-tooling\AndroidManifest.xml:24:13-71
+56            android:exported="true" />
+56-->[androidx.compose.ui:ui-tooling-android:1.11.2] C:\Users\ranie\.gradle\caches\9.4.1\transforms\44f893101433b84fa2c6f9b74fb90606\transformed\ui-tooling\AndroidManifest.xml:25:13-36
+57
+58        <provider
+58-->[io.github.jan-tennert.supabase:storage-kt-android:3.6.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\d0ed56e0664cabd7b545193225cd5492\transformed\storage-kt\AndroidManifest.xml:9:9-17:20
+59            android:name="androidx.startup.InitializationProvider"
+59-->[io.github.jan-tennert.supabase:storage-kt-android:3.6.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\d0ed56e0664cabd7b545193225cd5492\transformed\storage-kt\AndroidManifest.xml:10:13-67
+60            android:authorities="com.gameteract.app.androidx-startup"
+60-->[io.github.jan-tennert.supabase:storage-kt-android:3.6.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\d0ed56e0664cabd7b545193225cd5492\transformed\storage-kt\AndroidManifest.xml:11:13-68
+61            android:exported="false" >
+61-->[io.github.jan-tennert.supabase:storage-kt-android:3.6.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\d0ed56e0664cabd7b545193225cd5492\transformed\storage-kt\AndroidManifest.xml:12:13-37
+62            <meta-data
+62-->[io.github.jan-tennert.supabase:storage-kt-android:3.6.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\d0ed56e0664cabd7b545193225cd5492\transformed\storage-kt\AndroidManifest.xml:14:13-16:52
+63                android:name="io.github.jan.supabase.storage.SupabaseInitializer"
+63-->[io.github.jan-tennert.supabase:storage-kt-android:3.6.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\d0ed56e0664cabd7b545193225cd5492\transformed\storage-kt\AndroidManifest.xml:15:17-82
+64                android:value="androidx.startup" />
+64-->[io.github.jan-tennert.supabase:storage-kt-android:3.6.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\d0ed56e0664cabd7b545193225cd5492\transformed\storage-kt\AndroidManifest.xml:16:17-49
+65            <meta-data
+65-->[io.github.jan-tennert.supabase:auth-kt-android:3.6.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\f1f41e45da0e7447e6d64a94d94c92ce\transformed\auth-kt\AndroidManifest.xml:14:13-16:52
+66                android:name="io.github.jan.supabase.auth.SupabaseInitializer"
+66-->[io.github.jan-tennert.supabase:auth-kt-android:3.6.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\f1f41e45da0e7447e6d64a94d94c92ce\transformed\auth-kt\AndroidManifest.xml:15:17-79
+67                android:value="androidx.startup" />
+67-->[io.github.jan-tennert.supabase:auth-kt-android:3.6.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\f1f41e45da0e7447e6d64a94d94c92ce\transformed\auth-kt\AndroidManifest.xml:16:17-49
+68            <meta-data
+68-->[androidx.emoji2:emoji2:1.4.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\0abd2b8cfd9fbf7a6a03fcbcae229c5c\transformed\emoji2-1.4.0\AndroidManifest.xml:29:13-31:52
+69                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+69-->[androidx.emoji2:emoji2:1.4.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\0abd2b8cfd9fbf7a6a03fcbcae229c5c\transformed\emoji2-1.4.0\AndroidManifest.xml:30:17-75
+70                android:value="androidx.startup" />
+70-->[androidx.emoji2:emoji2:1.4.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\0abd2b8cfd9fbf7a6a03fcbcae229c5c\transformed\emoji2-1.4.0\AndroidManifest.xml:31:17-49
+71            <meta-data
+71-->[androidx.lifecycle:lifecycle-process:2.10.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\074c0c5154a050a0dd5d19d2cadcfa20\transformed\lifecycle-process-2.10.0\AndroidManifest.xml:29:13-31:52
+72                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
+72-->[androidx.lifecycle:lifecycle-process:2.10.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\074c0c5154a050a0dd5d19d2cadcfa20\transformed\lifecycle-process-2.10.0\AndroidManifest.xml:30:17-78
+73                android:value="androidx.startup" />
+73-->[androidx.lifecycle:lifecycle-process:2.10.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\074c0c5154a050a0dd5d19d2cadcfa20\transformed\lifecycle-process-2.10.0\AndroidManifest.xml:31:17-49
+74            <meta-data
+74-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\7fa0ae7c1cce182178feb6b5c8a15f19\transformed\profileinstaller-1.4.0\AndroidManifest.xml:29:13-31:52
+75                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
+75-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\7fa0ae7c1cce182178feb6b5c8a15f19\transformed\profileinstaller-1.4.0\AndroidManifest.xml:30:17-85
+76                android:value="androidx.startup" />
+76-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\7fa0ae7c1cce182178feb6b5c8a15f19\transformed\profileinstaller-1.4.0\AndroidManifest.xml:31:17-49
+77            <meta-data
+77-->[com.russhwolf:multiplatform-settings-no-arg-android-debug:1.3.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\ad68a7ff0d59b7d73b6d50d5d2c85607\transformed\multiplatform-settings-no-arg-debug\AndroidManifest.xml:29:13-31:52
+78                android:name="com.russhwolf.settings.SettingsInitializer"
+78-->[com.russhwolf:multiplatform-settings-no-arg-android-debug:1.3.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\ad68a7ff0d59b7d73b6d50d5d2c85607\transformed\multiplatform-settings-no-arg-debug\AndroidManifest.xml:30:17-74
+79                android:value="androidx.startup" />
+79-->[com.russhwolf:multiplatform-settings-no-arg-android-debug:1.3.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\ad68a7ff0d59b7d73b6d50d5d2c85607\transformed\multiplatform-settings-no-arg-debug\AndroidManifest.xml:31:17-49
+80        </provider>
+81
+82        <receiver
+82-->[com.google.firebase:firebase-messaging:24.0.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\87f79f16366cc022dbeda692b2ed7f20\transformed\firebase-messaging-24.0.0\AndroidManifest.xml:29:9-40:20
+83            android:name="com.google.firebase.iid.FirebaseInstanceIdReceiver"
+83-->[com.google.firebase:firebase-messaging:24.0.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\87f79f16366cc022dbeda692b2ed7f20\transformed\firebase-messaging-24.0.0\AndroidManifest.xml:30:13-78
+84            android:exported="true"
+84-->[com.google.firebase:firebase-messaging:24.0.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\87f79f16366cc022dbeda692b2ed7f20\transformed\firebase-messaging-24.0.0\AndroidManifest.xml:31:13-36
+85            android:permission="com.google.android.c2dm.permission.SEND" >
+85-->[com.google.firebase:firebase-messaging:24.0.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\87f79f16366cc022dbeda692b2ed7f20\transformed\firebase-messaging-24.0.0\AndroidManifest.xml:32:13-73
+86            <intent-filter>
+86-->[com.google.firebase:firebase-messaging:24.0.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\87f79f16366cc022dbeda692b2ed7f20\transformed\firebase-messaging-24.0.0\AndroidManifest.xml:33:13-35:29
+87                <action android:name="com.google.android.c2dm.intent.RECEIVE" />
+87-->[com.google.firebase:firebase-messaging:24.0.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\87f79f16366cc022dbeda692b2ed7f20\transformed\firebase-messaging-24.0.0\AndroidManifest.xml:34:17-81
+87-->[com.google.firebase:firebase-messaging:24.0.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\87f79f16366cc022dbeda692b2ed7f20\transformed\firebase-messaging-24.0.0\AndroidManifest.xml:34:25-78
+88            </intent-filter>
+89
+90            <meta-data
+90-->[com.google.firebase:firebase-messaging:24.0.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\87f79f16366cc022dbeda692b2ed7f20\transformed\firebase-messaging-24.0.0\AndroidManifest.xml:37:13-39:40
+91                android:name="com.google.android.gms.cloudmessaging.FINISHED_AFTER_HANDLED"
+91-->[com.google.firebase:firebase-messaging:24.0.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\87f79f16366cc022dbeda692b2ed7f20\transformed\firebase-messaging-24.0.0\AndroidManifest.xml:38:17-92
+92                android:value="true" />
+92-->[com.google.firebase:firebase-messaging:24.0.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\87f79f16366cc022dbeda692b2ed7f20\transformed\firebase-messaging-24.0.0\AndroidManifest.xml:39:17-37
+93        </receiver>
+94        <!--
+95             FirebaseMessagingService performs security checks at runtime,
+96             but set to not exported to explicitly avoid allowing another app to call it.
+97        -->
+98        <service
+98-->[com.google.firebase:firebase-messaging:24.0.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\87f79f16366cc022dbeda692b2ed7f20\transformed\firebase-messaging-24.0.0\AndroidManifest.xml:46:9-53:19
+99            android:name="com.google.firebase.messaging.FirebaseMessagingService"
+99-->[com.google.firebase:firebase-messaging:24.0.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\87f79f16366cc022dbeda692b2ed7f20\transformed\firebase-messaging-24.0.0\AndroidManifest.xml:47:13-82
+100            android:directBootAware="true"
+100-->[com.google.firebase:firebase-messaging:24.0.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\87f79f16366cc022dbeda692b2ed7f20\transformed\firebase-messaging-24.0.0\AndroidManifest.xml:48:13-43
+101            android:exported="false" >
+101-->[com.google.firebase:firebase-messaging:24.0.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\87f79f16366cc022dbeda692b2ed7f20\transformed\firebase-messaging-24.0.0\AndroidManifest.xml:49:13-37
+102            <intent-filter android:priority="-500" >
+102-->C:\Users\ranie\.gemini\antigravity\scratch\GAMETERACT\app\src\main\AndroidManifest.xml:30:13-32:29
+103                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+103-->C:\Users\ranie\.gemini\antigravity\scratch\GAMETERACT\app\src\main\AndroidManifest.xml:31:17-78
+103-->C:\Users\ranie\.gemini\antigravity\scratch\GAMETERACT\app\src\main\AndroidManifest.xml:31:25-75
+104            </intent-filter>
+105        </service>
+106        <service
+106-->[com.google.firebase:firebase-messaging:24.0.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\87f79f16366cc022dbeda692b2ed7f20\transformed\firebase-messaging-24.0.0\AndroidManifest.xml:54:9-63:19
+107            android:name="com.google.firebase.components.ComponentDiscoveryService"
+107-->[com.google.firebase:firebase-messaging:24.0.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\87f79f16366cc022dbeda692b2ed7f20\transformed\firebase-messaging-24.0.0\AndroidManifest.xml:55:13-84
+108            android:directBootAware="true"
+108-->[com.google.firebase:firebase-common:21.0.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\1f259eb98005665ffb5116fd2a20faf9\transformed\firebase-common-21.0.0\AndroidManifest.xml:32:13-43
+109            android:exported="false" >
+109-->[com.google.firebase:firebase-messaging:24.0.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\87f79f16366cc022dbeda692b2ed7f20\transformed\firebase-messaging-24.0.0\AndroidManifest.xml:56:13-37
+110            <meta-data
+110-->[com.google.firebase:firebase-messaging:24.0.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\87f79f16366cc022dbeda692b2ed7f20\transformed\firebase-messaging-24.0.0\AndroidManifest.xml:57:13-59:85
+111                android:name="com.google.firebase.components:com.google.firebase.messaging.FirebaseMessagingKtxRegistrar"
+111-->[com.google.firebase:firebase-messaging:24.0.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\87f79f16366cc022dbeda692b2ed7f20\transformed\firebase-messaging-24.0.0\AndroidManifest.xml:58:17-122
+112                android:value="com.google.firebase.components.ComponentRegistrar" />
+112-->[com.google.firebase:firebase-messaging:24.0.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\87f79f16366cc022dbeda692b2ed7f20\transformed\firebase-messaging-24.0.0\AndroidManifest.xml:59:17-82
+113            <meta-data
+113-->[com.google.firebase:firebase-messaging:24.0.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\87f79f16366cc022dbeda692b2ed7f20\transformed\firebase-messaging-24.0.0\AndroidManifest.xml:60:13-62:85
+114                android:name="com.google.firebase.components:com.google.firebase.messaging.FirebaseMessagingRegistrar"
+114-->[com.google.firebase:firebase-messaging:24.0.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\87f79f16366cc022dbeda692b2ed7f20\transformed\firebase-messaging-24.0.0\AndroidManifest.xml:61:17-119
+115                android:value="com.google.firebase.components.ComponentRegistrar" />
+115-->[com.google.firebase:firebase-messaging:24.0.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\87f79f16366cc022dbeda692b2ed7f20\transformed\firebase-messaging-24.0.0\AndroidManifest.xml:62:17-82
+116            <meta-data
+116-->[com.google.firebase:firebase-installations:17.2.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\d7cfce27cbdf3c644076b57c4d9932e2\transformed\firebase-installations-17.2.0\AndroidManifest.xml:15:13-17:85
+117                android:name="com.google.firebase.components:com.google.firebase.installations.FirebaseInstallationsKtxRegistrar"
+117-->[com.google.firebase:firebase-installations:17.2.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\d7cfce27cbdf3c644076b57c4d9932e2\transformed\firebase-installations-17.2.0\AndroidManifest.xml:16:17-130
+118                android:value="com.google.firebase.components.ComponentRegistrar" />
+118-->[com.google.firebase:firebase-installations:17.2.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\d7cfce27cbdf3c644076b57c4d9932e2\transformed\firebase-installations-17.2.0\AndroidManifest.xml:17:17-82
+119            <meta-data
+119-->[com.google.firebase:firebase-installations:17.2.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\d7cfce27cbdf3c644076b57c4d9932e2\transformed\firebase-installations-17.2.0\AndroidManifest.xml:18:13-20:85
+120                android:name="com.google.firebase.components:com.google.firebase.installations.FirebaseInstallationsRegistrar"
+120-->[com.google.firebase:firebase-installations:17.2.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\d7cfce27cbdf3c644076b57c4d9932e2\transformed\firebase-installations-17.2.0\AndroidManifest.xml:19:17-127
+121                android:value="com.google.firebase.components.ComponentRegistrar" />
+121-->[com.google.firebase:firebase-installations:17.2.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\d7cfce27cbdf3c644076b57c4d9932e2\transformed\firebase-installations-17.2.0\AndroidManifest.xml:20:17-82
+122            <meta-data
+122-->[com.google.firebase:firebase-common-ktx:21.0.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\4c01e015861a3dd41e4c2b463bd96ba5\transformed\firebase-common-ktx-21.0.0\AndroidManifest.xml:12:13-14:85
+123                android:name="com.google.firebase.components:com.google.firebase.ktx.FirebaseCommonLegacyRegistrar"
+123-->[com.google.firebase:firebase-common-ktx:21.0.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\4c01e015861a3dd41e4c2b463bd96ba5\transformed\firebase-common-ktx-21.0.0\AndroidManifest.xml:13:17-116
+124                android:value="com.google.firebase.components.ComponentRegistrar" />
+124-->[com.google.firebase:firebase-common-ktx:21.0.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\4c01e015861a3dd41e4c2b463bd96ba5\transformed\firebase-common-ktx-21.0.0\AndroidManifest.xml:14:17-82
+125            <meta-data
+125-->[com.google.firebase:firebase-common:21.0.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\1f259eb98005665ffb5116fd2a20faf9\transformed\firebase-common-21.0.0\AndroidManifest.xml:35:13-37:85
+126                android:name="com.google.firebase.components:com.google.firebase.FirebaseCommonKtxRegistrar"
+126-->[com.google.firebase:firebase-common:21.0.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\1f259eb98005665ffb5116fd2a20faf9\transformed\firebase-common-21.0.0\AndroidManifest.xml:36:17-109
+127                android:value="com.google.firebase.components.ComponentRegistrar" />
+127-->[com.google.firebase:firebase-common:21.0.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\1f259eb98005665ffb5116fd2a20faf9\transformed\firebase-common-21.0.0\AndroidManifest.xml:37:17-82
+128            <meta-data
+128-->[com.google.firebase:firebase-datatransport:18.2.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\13ab406a91512984c6cdb08226760359\transformed\firebase-datatransport-18.2.0\AndroidManifest.xml:25:13-27:85
+129                android:name="com.google.firebase.components:com.google.firebase.datatransport.TransportRegistrar"
+129-->[com.google.firebase:firebase-datatransport:18.2.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\13ab406a91512984c6cdb08226760359\transformed\firebase-datatransport-18.2.0\AndroidManifest.xml:26:17-115
+130                android:value="com.google.firebase.components.ComponentRegistrar" />
+130-->[com.google.firebase:firebase-datatransport:18.2.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\13ab406a91512984c6cdb08226760359\transformed\firebase-datatransport-18.2.0\AndroidManifest.xml:27:17-82
+131        </service>
+132
+133        <activity
+133-->[com.google.android.gms:play-services-base:18.0.1] C:\Users\ranie\.gradle\caches\9.4.1\transforms\e6d4d7ee0382791ecc304355838559ae\transformed\play-services-base-18.0.1\AndroidManifest.xml:20:9-22:45
+134            android:name="com.google.android.gms.common.api.GoogleApiActivity"
+134-->[com.google.android.gms:play-services-base:18.0.1] C:\Users\ranie\.gradle\caches\9.4.1\transforms\e6d4d7ee0382791ecc304355838559ae\transformed\play-services-base-18.0.1\AndroidManifest.xml:20:19-85
+135            android:exported="false"
+135-->[com.google.android.gms:play-services-base:18.0.1] C:\Users\ranie\.gradle\caches\9.4.1\transforms\e6d4d7ee0382791ecc304355838559ae\transformed\play-services-base-18.0.1\AndroidManifest.xml:22:19-43
+136            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+136-->[com.google.android.gms:play-services-base:18.0.1] C:\Users\ranie\.gradle\caches\9.4.1\transforms\e6d4d7ee0382791ecc304355838559ae\transformed\play-services-base-18.0.1\AndroidManifest.xml:21:19-78
+137
+138        <provider
+138-->[com.google.firebase:firebase-common:21.0.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\1f259eb98005665ffb5116fd2a20faf9\transformed\firebase-common-21.0.0\AndroidManifest.xml:23:9-28:39
+139            android:name="com.google.firebase.provider.FirebaseInitProvider"
+139-->[com.google.firebase:firebase-common:21.0.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\1f259eb98005665ffb5116fd2a20faf9\transformed\firebase-common-21.0.0\AndroidManifest.xml:24:13-77
+140            android:authorities="com.gameteract.app.firebaseinitprovider"
+140-->[com.google.firebase:firebase-common:21.0.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\1f259eb98005665ffb5116fd2a20faf9\transformed\firebase-common-21.0.0\AndroidManifest.xml:25:13-72
+141            android:directBootAware="true"
+141-->[com.google.firebase:firebase-common:21.0.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\1f259eb98005665ffb5116fd2a20faf9\transformed\firebase-common-21.0.0\AndroidManifest.xml:26:13-43
+142            android:exported="false"
+142-->[com.google.firebase:firebase-common:21.0.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\1f259eb98005665ffb5116fd2a20faf9\transformed\firebase-common-21.0.0\AndroidManifest.xml:27:13-37
+143            android:initOrder="100" />
+143-->[com.google.firebase:firebase-common:21.0.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\1f259eb98005665ffb5116fd2a20faf9\transformed\firebase-common-21.0.0\AndroidManifest.xml:28:13-36
+144
+145        <uses-library
+145-->[androidx.window:window:1.5.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\724750a945da2bb8118646fefaf5a266\transformed\window-1.5.0\AndroidManifest.xml:23:9-25:40
+146            android:name="androidx.window.extensions"
+146-->[androidx.window:window:1.5.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\724750a945da2bb8118646fefaf5a266\transformed\window-1.5.0\AndroidManifest.xml:24:13-54
+147            android:required="false" />
+147-->[androidx.window:window:1.5.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\724750a945da2bb8118646fefaf5a266\transformed\window-1.5.0\AndroidManifest.xml:25:13-37
+148        <uses-library
+148-->[androidx.window:window:1.5.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\724750a945da2bb8118646fefaf5a266\transformed\window-1.5.0\AndroidManifest.xml:26:9-28:40
+149            android:name="androidx.window.sidecar"
+149-->[androidx.window:window:1.5.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\724750a945da2bb8118646fefaf5a266\transformed\window-1.5.0\AndroidManifest.xml:27:13-51
+150            android:required="false" />
+150-->[androidx.window:window:1.5.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\724750a945da2bb8118646fefaf5a266\transformed\window-1.5.0\AndroidManifest.xml:28:13-37
+151
+152        <meta-data
+152-->[com.google.android.gms:play-services-basement:18.3.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\941b685aa64d1439caae7dab736fbc86\transformed\play-services-basement-18.3.0\AndroidManifest.xml:21:9-23:69
+153            android:name="com.google.android.gms.version"
+153-->[com.google.android.gms:play-services-basement:18.3.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\941b685aa64d1439caae7dab736fbc86\transformed\play-services-basement-18.3.0\AndroidManifest.xml:22:13-58
+154            android:value="@integer/google_play_services_version" />
+154-->[com.google.android.gms:play-services-basement:18.3.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\941b685aa64d1439caae7dab736fbc86\transformed\play-services-basement-18.3.0\AndroidManifest.xml:23:13-66
+155
+156        <service
+156-->[com.google.android.datatransport:transport-backend-cct:3.1.9] C:\Users\ranie\.gradle\caches\9.4.1\transforms\87215d80959e66215cf59b801514f8a5\transformed\transport-backend-cct-3.1.9\AndroidManifest.xml:28:9-34:19
+157            android:name="com.google.android.datatransport.runtime.backends.TransportBackendDiscovery"
+157-->[com.google.android.datatransport:transport-backend-cct:3.1.9] C:\Users\ranie\.gradle\caches\9.4.1\transforms\87215d80959e66215cf59b801514f8a5\transformed\transport-backend-cct-3.1.9\AndroidManifest.xml:29:13-103
+158            android:exported="false" >
+158-->[com.google.android.datatransport:transport-backend-cct:3.1.9] C:\Users\ranie\.gradle\caches\9.4.1\transforms\87215d80959e66215cf59b801514f8a5\transformed\transport-backend-cct-3.1.9\AndroidManifest.xml:30:13-37
+159            <meta-data
+159-->[com.google.android.datatransport:transport-backend-cct:3.1.9] C:\Users\ranie\.gradle\caches\9.4.1\transforms\87215d80959e66215cf59b801514f8a5\transformed\transport-backend-cct-3.1.9\AndroidManifest.xml:31:13-33:39
+160                android:name="backend:com.google.android.datatransport.cct.CctBackendFactory"
+160-->[com.google.android.datatransport:transport-backend-cct:3.1.9] C:\Users\ranie\.gradle\caches\9.4.1\transforms\87215d80959e66215cf59b801514f8a5\transformed\transport-backend-cct-3.1.9\AndroidManifest.xml:32:17-94
+161                android:value="cct" />
+161-->[com.google.android.datatransport:transport-backend-cct:3.1.9] C:\Users\ranie\.gradle\caches\9.4.1\transforms\87215d80959e66215cf59b801514f8a5\transformed\transport-backend-cct-3.1.9\AndroidManifest.xml:33:17-36
+162        </service>
+163        <service
+163-->[com.google.android.datatransport:transport-runtime:3.1.9] C:\Users\ranie\.gradle\caches\9.4.1\transforms\e2c79ed69c8085984e1e08f2ca19d69c\transformed\transport-runtime-3.1.9\AndroidManifest.xml:26:9-30:19
+164            android:name="com.google.android.datatransport.runtime.scheduling.jobscheduling.JobInfoSchedulerService"
+164-->[com.google.android.datatransport:transport-runtime:3.1.9] C:\Users\ranie\.gradle\caches\9.4.1\transforms\e2c79ed69c8085984e1e08f2ca19d69c\transformed\transport-runtime-3.1.9\AndroidManifest.xml:27:13-117
+165            android:exported="false"
+165-->[com.google.android.datatransport:transport-runtime:3.1.9] C:\Users\ranie\.gradle\caches\9.4.1\transforms\e2c79ed69c8085984e1e08f2ca19d69c\transformed\transport-runtime-3.1.9\AndroidManifest.xml:28:13-37
+166            android:permission="android.permission.BIND_JOB_SERVICE" >
+166-->[com.google.android.datatransport:transport-runtime:3.1.9] C:\Users\ranie\.gradle\caches\9.4.1\transforms\e2c79ed69c8085984e1e08f2ca19d69c\transformed\transport-runtime-3.1.9\AndroidManifest.xml:29:13-69
+167        </service>
+168
+169        <receiver
+169-->[com.google.android.datatransport:transport-runtime:3.1.9] C:\Users\ranie\.gradle\caches\9.4.1\transforms\e2c79ed69c8085984e1e08f2ca19d69c\transformed\transport-runtime-3.1.9\AndroidManifest.xml:32:9-34:40
+170            android:name="com.google.android.datatransport.runtime.scheduling.jobscheduling.AlarmManagerSchedulerBroadcastReceiver"
+170-->[com.google.android.datatransport:transport-runtime:3.1.9] C:\Users\ranie\.gradle\caches\9.4.1\transforms\e2c79ed69c8085984e1e08f2ca19d69c\transformed\transport-runtime-3.1.9\AndroidManifest.xml:33:13-132
+171            android:exported="false" />
+171-->[com.google.android.datatransport:transport-runtime:3.1.9] C:\Users\ranie\.gradle\caches\9.4.1\transforms\e2c79ed69c8085984e1e08f2ca19d69c\transformed\transport-runtime-3.1.9\AndroidManifest.xml:34:13-37
+172        <receiver
+172-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\7fa0ae7c1cce182178feb6b5c8a15f19\transformed\profileinstaller-1.4.0\AndroidManifest.xml:34:9-52:20
+173            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+173-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\7fa0ae7c1cce182178feb6b5c8a15f19\transformed\profileinstaller-1.4.0\AndroidManifest.xml:35:13-76
+174            android:directBootAware="false"
+174-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\7fa0ae7c1cce182178feb6b5c8a15f19\transformed\profileinstaller-1.4.0\AndroidManifest.xml:36:13-44
+175            android:enabled="true"
+175-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\7fa0ae7c1cce182178feb6b5c8a15f19\transformed\profileinstaller-1.4.0\AndroidManifest.xml:37:13-35
+176            android:exported="true"
+176-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\7fa0ae7c1cce182178feb6b5c8a15f19\transformed\profileinstaller-1.4.0\AndroidManifest.xml:38:13-36
+177            android:permission="android.permission.DUMP" >
+177-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\7fa0ae7c1cce182178feb6b5c8a15f19\transformed\profileinstaller-1.4.0\AndroidManifest.xml:39:13-57
+178            <intent-filter>
+178-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\7fa0ae7c1cce182178feb6b5c8a15f19\transformed\profileinstaller-1.4.0\AndroidManifest.xml:40:13-42:29
+179                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
+179-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\7fa0ae7c1cce182178feb6b5c8a15f19\transformed\profileinstaller-1.4.0\AndroidManifest.xml:41:17-91
+179-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\7fa0ae7c1cce182178feb6b5c8a15f19\transformed\profileinstaller-1.4.0\AndroidManifest.xml:41:25-88
+180            </intent-filter>
+181            <intent-filter>
+181-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\7fa0ae7c1cce182178feb6b5c8a15f19\transformed\profileinstaller-1.4.0\AndroidManifest.xml:43:13-45:29
+182                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
+182-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\7fa0ae7c1cce182178feb6b5c8a15f19\transformed\profileinstaller-1.4.0\AndroidManifest.xml:44:17-85
+182-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\7fa0ae7c1cce182178feb6b5c8a15f19\transformed\profileinstaller-1.4.0\AndroidManifest.xml:44:25-82
+183            </intent-filter>
+184            <intent-filter>
+184-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\7fa0ae7c1cce182178feb6b5c8a15f19\transformed\profileinstaller-1.4.0\AndroidManifest.xml:46:13-48:29
+185                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
+185-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\7fa0ae7c1cce182178feb6b5c8a15f19\transformed\profileinstaller-1.4.0\AndroidManifest.xml:47:17-88
+185-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\7fa0ae7c1cce182178feb6b5c8a15f19\transformed\profileinstaller-1.4.0\AndroidManifest.xml:47:25-85
+186            </intent-filter>
+187            <intent-filter>
+187-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\7fa0ae7c1cce182178feb6b5c8a15f19\transformed\profileinstaller-1.4.0\AndroidManifest.xml:49:13-51:29
+188                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
+188-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\7fa0ae7c1cce182178feb6b5c8a15f19\transformed\profileinstaller-1.4.0\AndroidManifest.xml:50:17-95
+188-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\ranie\.gradle\caches\9.4.1\transforms\7fa0ae7c1cce182178feb6b5c8a15f19\transformed\profileinstaller-1.4.0\AndroidManifest.xml:50:25-92
+189            </intent-filter>
+190        </receiver>
+191    </application>
+192
+193</manifest>

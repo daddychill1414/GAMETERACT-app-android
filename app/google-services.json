@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "907585750853",
+    "project_id": "gameteractapp",
+    "storage_bucket": "gameteractapp.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:907585750853:android:02d7d558b705b3427ca02c",
+        "android_client_info": {
+          "package_name": "com.gameteract.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB7xRkBhEKFdr60t1m5HQWrkHhyzL0jpN8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
