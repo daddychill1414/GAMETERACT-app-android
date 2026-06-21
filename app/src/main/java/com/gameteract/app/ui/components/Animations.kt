@@ -1,12 +1,12 @@
 package com.gameteract.app.ui.components
 
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -14,146 +14,121 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import com.gameteract.app.ui.theme.ElectricViolet
-import com.gameteract.app.ui.theme.NeonPurple
-import com.gameteract.app.ui.theme.TextMuted
-import kotlinx.coroutines.delay
+import com.gameteract.app.ui.theme.GtPrimary
+import com.gameteract.app.ui.theme.GtSecondary
+import com.gameteract.app.ui.theme.GtAccent
+import com.gameteract.app.ui.theme.GtTextSecondary
 import kotlin.math.cos
 import kotlin.math.sin
 
-// ── Floating Particles Background ──────────────────────────────────────────────
+// ═══════════════════════════════════════════════════════════════
+//  Premium Animated Background
+//  Three large radial gradient orbs orbit slowly, creating a
+//  fluid, iridescent purple "aurora" behind the UI.
+// ═══════════════════════════════════════════════════════════════
 
 @Composable
 fun FloatingParticlesBackground() {
-    val infiniteTransition = rememberInfiniteTransition(label = "particles")
-    val time by infiniteTransition.animateFloat(
+    val transition = rememberInfiniteTransition(label = "bg")
+    val time by transition.animateFloat(
         initialValue = 0f,
         targetValue = 360f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 20000, easing = LinearEasing),
+            animation = tween(durationMillis = 40000, easing = LinearEasing),
             repeatMode = RepeatMode.Restart
         ),
         label = "time"
     )
 
-    Canvas(
-        modifier = Modifier
-            .fillMaxSize()
-            .alpha(0.4f)
-    ) {
+    Canvas(modifier = Modifier.fillMaxSize()) {
         val w = size.width
         val h = size.height
-        val particleCount = 18
+        val t = Math.toRadians(time.toDouble())
 
-        for (i in 0 until particleCount) {
-            val seed = i * 137.5f
-            val radius = 2f + (i % 4) * 1.5f
-            val speed = 0.3f + (i % 3) * 0.2f
-            val angle = Math.toRadians((time * speed + seed).toDouble())
-            val cx = (w * 0.1f) + (w * 0.8f) * ((sin(angle + i) * 0.5 + 0.5).toFloat())
-            val cy = (h * 0.05f) + (h * 0.9f) * ((cos(angle * 0.7 + i * 0.5) * 0.5 + 0.5).toFloat())
+        // Orb 1 — top-left drift, glossy light purple
+        val cx1 = w * 0.3f + w * 0.25f * sin(t * 0.7).toFloat()
+        val cy1 = h * 0.25f + h * 0.15f * cos(t * 0.9).toFloat()
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(
+                    GtPrimary.copy(alpha = 0.18f),
+                    GtPrimary.copy(alpha = 0.05f),
+                    Color.Transparent
+                ),
+                center = Offset(cx1, cy1),
+                radius = w * 0.7f
+            ),
+            radius = w * 0.7f,
+            center = Offset(cx1, cy1)
+        )
 
-            val color = if (i % 2 == 0)
-                ElectricViolet.copy(alpha = 0.15f + (sin(angle * 2).toFloat() * 0.1f))
-            else
-                NeonPurple.copy(alpha = 0.1f + (cos(angle * 1.5).toFloat() * 0.08f))
+        // Orb 2 — bottom-right drift, deep electric purple
+        val cx2 = w * 0.7f + w * 0.2f * cos(t * 0.5).toFloat()
+        val cy2 = h * 0.7f + h * 0.2f * sin(t * 1.1).toFloat()
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(
+                    GtSecondary.copy(alpha = 0.22f),
+                    GtSecondary.copy(alpha = 0.04f),
+                    Color.Transparent
+                ),
+                center = Offset(cx2, cy2),
+                radius = w * 0.8f
+            ),
+            radius = w * 0.8f,
+            center = Offset(cx2, cy2)
+        )
 
-            drawCircle(
-                color = color,
-                radius = radius,
-                center = Offset(cx, cy)
-            )
-        }
+        // Orb 3 — centre drift, soft highlight accent
+        val cx3 = w * 0.5f + w * 0.3f * sin(t * 1.3 + 2.0).toFloat()
+        val cy3 = h * 0.45f + h * 0.25f * cos(t * 0.6 + 1.0).toFloat()
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(
+                    GtAccent.copy(alpha = 0.10f),
+                    Color.Transparent
+                ),
+                center = Offset(cx3, cy3),
+                radius = w * 0.55f
+            ),
+            radius = w * 0.55f,
+            center = Offset(cx3, cy3)
+        )
     }
 }
 
-// ── Typing Text Animation ──────────────────────────────────────────────────────
-
-@Composable
-fun TypingText(
-    text: String,
-    modifier: Modifier = Modifier,
-    style: TextStyle = MaterialTheme.typography.bodyMedium,
-    color: Color = TextMuted,
-    typingDelay: Long = 45L
-) {
-    var visibleChars by remember { mutableIntStateOf(0) }
-    var showCursor by remember { mutableStateOf(true) }
-
-    LaunchedEffect(text) {
-        visibleChars = 0
-        for (i in text.indices) {
-            delay(typingDelay)
-            visibleChars = i + 1
-        }
-        // Blink cursor after typing finishes
-        repeat(6) {
-            delay(500)
-            showCursor = !showCursor
-        }
-        showCursor = false
-    }
-
-    val displayString = buildAnnotatedString {
-        append(text.take(visibleChars))
-        if (showCursor) {
-            append("▌")
-        }
-        withStyle(SpanStyle(color = Color.Transparent)) {
-            val dropCount = if (showCursor && visibleChars < text.length) visibleChars + 1 else visibleChars
-            if (dropCount < text.length) {
-                append(text.drop(dropCount))
-            }
-        }
-    }
-
-    Text(
-        text = displayString,
-        style = style,
-        color = color,
-        modifier = modifier
-    )
-}
-
-// ── Pulsating Loading Indicator ────────────────────────────────────────────────
+// ═══════════════════════════════════════════════════════════════
+//  Pulsating Loading Indicator
+// ═══════════════════════════════════════════════════════════════
 
 @Composable
 fun PulsatingLoadingIndicator(text: String = "Loading...") {
-    val infiniteTransition = rememberInfiniteTransition(label = "pulse")
-    val scale by infiniteTransition.animateFloat(
-        initialValue = 0.8f,
-        targetValue = 1.2f,
+    val transition = rememberInfiniteTransition(label = "pulse")
+    val scale by transition.animateFloat(
+        initialValue = 0.85f,
+        targetValue = 1.15f,
         animationSpec = infiniteRepeatable(
-            animation = tween(800, easing = FastOutSlowInEasing),
+            animation = tween(900, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
         ),
         label = "pulseScale"
     )
-    val alpha by infiniteTransition.animateFloat(
+    val alpha by transition.animateFloat(
         initialValue = 0.4f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
-            animation = tween(800, easing = FastOutSlowInEasing),
+            animation = tween(900, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
         ),
         label = "pulseAlpha"
@@ -164,12 +139,12 @@ fun PulsatingLoadingIndicator(text: String = "Loading...") {
         verticalArrangement = Arrangement.Center
     ) {
         CircularProgressIndicator(
-            color = ElectricViolet,
+            color = GtPrimary,
             modifier = Modifier
                 .scale(scale)
                 .alpha(alpha)
         )
         Spacer(modifier = Modifier.height(16.dp))
-        TypingText(text = text)
+        Text(text = text, color = GtTextSecondary)
     }
 }

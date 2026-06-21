@@ -49,10 +49,10 @@ import coil.compose.AsyncImage
 import com.gameteract.app.domain.model.Platform
 import com.gameteract.app.ui.components.AvatarCircle
 import com.gameteract.app.ui.components.GameChip
-import com.gameteract.app.ui.components.GlowingButton
+import com.gameteract.app.ui.components.MinimalButton
 import com.gameteract.app.ui.components.PlaystyleBars
 import com.gameteract.app.ui.components.PulsatingLoadingIndicator
-import com.gameteract.app.ui.components.TypingText
+// Removed TypingText
 import com.gameteract.app.ui.theme.CardBorder
 import com.gameteract.app.ui.theme.ElectricViolet
 import com.gameteract.app.ui.theme.ErrorRed
@@ -200,7 +200,7 @@ private fun ViewModeContent(
     Spacer(modifier = Modifier.height(32.dp))
 
     // Logout
-    GlowingButton(
+    MinimalButton(
         text = "LOG OUT",
         onClick = {
             viewModel.logOut(onLogOutSuccess = onNavigateToAuth)
@@ -538,7 +538,7 @@ private fun EditModeContent(viewModel: ProfileViewModel) {
     // ── Action Buttons ──────────────────────────────────────────────────
     Spacer(modifier = Modifier.height(8.dp))
 
-    GlowingButton(
+    MinimalButton(
         text = "SAVE CHANGES",
         onClick = { viewModel.saveProfile() },
         isLoading = viewModel.isSaving,
@@ -640,7 +640,7 @@ private fun ProfileCard(
         border = androidx.compose.foundation.BorderStroke(1.dp, CardBorder)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            TypingText(
+            Text(
                 text = title,
                 style = MaterialTheme.typography.labelSmall,
                 color = TextMuted,

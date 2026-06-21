@@ -25,6 +25,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
@@ -36,7 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.gameteract.app.ui.components.FloatingParticlesBackground
-import com.gameteract.app.ui.components.GlowingButton
+import com.gameteract.app.ui.components.MinimalButton
 import com.gameteract.app.ui.theme.DeepVoid
 import com.gameteract.app.ui.theme.ElectricViolet
 import com.gameteract.app.ui.theme.ErrorRed
@@ -82,9 +83,13 @@ fun AuthScreen(
             verticalArrangement = Arrangement.Center
         ) {
             // Logo / Brand
-            Text(
-                text = "🎮",
-                fontSize = 48.sp
+            androidx.compose.foundation.Image(
+                painter = androidx.compose.ui.res.painterResource(id = com.gameteract.app.R.drawable.gameteract_logo),
+                contentDescription = "Gameteract Logo",
+                modifier = Modifier
+                    .size(80.dp)
+                    .clip(RoundedCornerShape(16.dp)),
+                contentScale = androidx.compose.ui.layout.ContentScale.Fit
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -318,7 +323,7 @@ fun AuthScreen(
             Spacer(modifier = Modifier.height(24.dp))
 
             // Submit button
-            GlowingButton(
+            MinimalButton(
                 text = if (viewModel.isVerifyingOtp) "VERIFY CODE" 
                        else if (viewModel.isSignUp) "SIGN UP" 
                        else "SIGN IN",

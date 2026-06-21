@@ -21,6 +21,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Phone
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,7 +44,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.gameteract.app.ui.components.AvatarCircle
 import com.gameteract.app.ui.components.FloatingParticlesBackground
 import com.gameteract.app.ui.components.PulsatingLoadingIndicator
-import com.gameteract.app.ui.components.TypingText
+// Removed TypingText
 import com.gameteract.app.ui.theme.CardBorder
 import com.gameteract.app.ui.theme.DeepVoid
 import com.gameteract.app.ui.theme.ElectricViolet
@@ -81,7 +86,7 @@ fun LobbyScreen(
                 modifier = Modifier.padding(start = 24.dp, top = 16.dp, end = 24.dp)
             )
 
-            TypingText(
+            Text(
                 text = "Your squad awaits",
                 style = MaterialTheme.typography.bodyMedium,
                 color = TextMuted,
@@ -195,9 +200,16 @@ private fun MatchRow(
                 Spacer(modifier = Modifier.height(4.dp))
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = item.otherProfile.platform.emoji,
-                        fontSize = 14.sp
+                    val icon = when (item.otherProfile.platform) {
+                        com.gameteract.app.domain.model.Platform.PC -> Icons.Default.Person
+                        com.gameteract.app.domain.model.Platform.MOBILE -> Icons.Default.Phone
+                        else -> Icons.Default.PlayArrow
+                    }
+                    androidx.compose.material3.Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        tint = TextMuted,
+                        modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
@@ -221,9 +233,11 @@ private fun EmptyLobbyView() {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Text(
-            text = "🎮",
-            fontSize = 64.sp
+        androidx.compose.material3.Icon(
+            imageVector = Icons.Default.Star,
+            contentDescription = null,
+            tint = ElectricViolet,
+            modifier = Modifier.size(64.dp)
         )
         Spacer(modifier = Modifier.height(16.dp))
         Text(
@@ -232,7 +246,7 @@ private fun EmptyLobbyView() {
             color = Color.White
         )
         Spacer(modifier = Modifier.height(8.dp))
-        TypingText(
+        Text(
             text = "Get swiping in the Stack to find your squad!",
             style = MaterialTheme.typography.bodyMedium,
             color = TextMuted

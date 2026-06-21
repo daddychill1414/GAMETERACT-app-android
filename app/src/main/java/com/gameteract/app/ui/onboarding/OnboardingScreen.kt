@@ -33,6 +33,14 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Phone
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Build
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -58,8 +66,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import com.gameteract.app.domain.model.Platform
 import com.gameteract.app.ui.components.FloatingParticlesBackground
-import com.gameteract.app.ui.components.GlowingButton
-import com.gameteract.app.ui.components.TypingText
+import com.gameteract.app.ui.components.MinimalButton
+// TypingText removed
 import com.gameteract.app.ui.theme.CardBorder
 import com.gameteract.app.ui.theme.DeepVoid
 import com.gameteract.app.ui.theme.ElectricViolet
@@ -181,7 +189,7 @@ fun OnboardingScreen(
             Spacer(modifier = Modifier.height(16.dp))
 
             // CTA Button
-            GlowingButton(
+            MinimalButton(
                 text = if (viewModel.currentStep == OnboardingViewModel.TOTAL_STEPS - 1) {
                     "🚀 SQUAD UP!"
                 } else {
@@ -203,7 +211,7 @@ fun OnboardingScreen(
 @Composable
 private fun StepGamerTag(viewModel: OnboardingViewModel) {
     Column {
-        TypingText(
+        Text(
             text = "Choose your",
             style = MaterialTheme.typography.headlineLarge,
             color = TextMuted
@@ -220,7 +228,7 @@ private fun StepGamerTag(viewModel: OnboardingViewModel) {
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        TypingText(
+        Text(
             text = "This is how other players will find you.",
             style = MaterialTheme.typography.bodyMedium,
             color = TextMuted
@@ -319,9 +327,16 @@ private fun StepPlatform(viewModel: OnboardingViewModel) {
                             .padding(16.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(
-                            text = platform.emoji,
-                            style = MaterialTheme.typography.headlineMedium
+                        val icon = when (platform) {
+                            com.gameteract.app.domain.model.Platform.PC -> Icons.Default.Person
+                            com.gameteract.app.domain.model.Platform.MOBILE -> Icons.Default.Phone
+                            else -> Icons.Default.PlayArrow
+                        }
+                        Icon(
+                            imageVector = icon,
+                            contentDescription = null,
+                            tint = if (isSelected) ElectricViolet else MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.size(28.dp)
                         )
                         Spacer(modifier = Modifier.width(16.dp))
                         Text(
@@ -499,7 +514,7 @@ private fun StepPlaystyle(viewModel: OnboardingViewModel) {
 
         // Aggression
         PlaystyleSlider(
-            emoji = "⚔️",
+            icon = Icons.Default.Warning,
             label = "Aggression",
             leftLabel = "Passive",
             rightLabel = "Aggressive",
@@ -511,7 +526,7 @@ private fun StepPlaystyle(viewModel: OnboardingViewModel) {
 
         // Teamwork
         PlaystyleSlider(
-            emoji = "🤝",
+            icon = Icons.Default.Person,
             label = "Teamwork",
             leftLabel = "Solo Wolf",
             rightLabel = "Team Player",
@@ -523,7 +538,7 @@ private fun StepPlaystyle(viewModel: OnboardingViewModel) {
 
         // Strategy
         PlaystyleSlider(
-            emoji = "🧠",
+            icon = Icons.Default.Settings,
             label = "Strategy",
             leftLabel = "Casual",
             rightLabel = "Hardcore",
@@ -535,7 +550,7 @@ private fun StepPlaystyle(viewModel: OnboardingViewModel) {
 
 @Composable
 private fun PlaystyleSlider(
-    emoji: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
     label: String,
     leftLabel: String,
     rightLabel: String,
@@ -544,7 +559,7 @@ private fun PlaystyleSlider(
 ) {
     Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(text = emoji, style = MaterialTheme.typography.titleMedium)
+            Icon(imageVector = icon, contentDescription = null, tint = ElectricViolet, modifier = Modifier.size(24.dp))
             Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = label,
@@ -696,27 +711,45 @@ private fun StepBio(viewModel: OnboardingViewModel) {
             border = androidx.compose.foundation.BorderStroke(1.dp, CardBorder)
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
-                Text(
-                    text = "📋 Profile Preview",
-                    style = MaterialTheme.typography.titleSmall,
-                    color = ElectricViolet
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.Info, contentDescription = null, tint = ElectricViolet, modifier = Modifier.size(20.dp))
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "Profile Preview",
+                        style = MaterialTheme.typography.titleSmall,
+                        color = ElectricViolet
+                    )
+                }
+                Spacer(modifier = Modifier.height(12.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.Person, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(16.dp))
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = viewModel.gamerTag,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
                 Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = "🏷️ ${viewModel.gamerTag}",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Text(
-                    text = "${viewModel.selectedPlatform.emoji} ${viewModel.selectedPlatform.displayName}",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Text(
-                    text = "🎯 ${viewModel.topGames.joinToString(", ")}",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.Build, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(16.dp))
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = viewModel.selectedPlatform.displayName,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+                Spacer(modifier = Modifier.height(8.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.Star, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(16.dp))
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = viewModel.topGames.joinToString(", "),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
             }
         }
     }

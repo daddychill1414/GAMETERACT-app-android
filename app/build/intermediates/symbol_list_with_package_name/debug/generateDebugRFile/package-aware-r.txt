@@ -1,5 +1,12 @@
 com.gameteract.app
+drawable gameteract_logo
 drawable ic_launcher_gt
+drawable logo_full
+drawable logo_g
+font orbitron_regular
+font space_grotesk
+font space_mono
+font space_mono_bold
 string app_name
 string gcm_defaultSenderId
 string google_api_key

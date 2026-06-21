@@ -6,130 +6,132 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
+import com.gameteract.app.R
 
 /**
  * GAMETERACT typography system.
- * Uses system sans-serif as the primary font (visually similar to Inter/Montserrat).
- * Tight tracking on display/headline styles for premium feel.
  *
- * NOTE: To use actual Inter/Montserrat, add the font files to res/font/
- * and replace FontFamily.Default below.
+ * Display / Headline → Space Grotesk (geometric, techy — closest to Orbitron/Altair)
+ * Body / Label       → System default sans-serif (clean readability)
+ *
+ * If you add orbitron_regular.ttf to res/font/, swap SpaceGrotesk below.
  */
 
-// For MVP, use default sans-serif which is close to Inter on most Android devices.
-// Replace with custom FontFamily when bundling fonts.
-val GameteractFontFamily = FontFamily.Default
+val SpaceGrotesk = FontFamily(
+    Font(R.font.orbitron_regular, FontWeight.Normal)
+)
 
 val GameteractTypography = Typography(
-    // Display — used for hero text, match popups
+
+    // ── Display ──
     displayLarge = TextStyle(
-        fontFamily = GameteractFontFamily,
+        fontFamily = SpaceGrotesk,
         fontWeight = FontWeight.Bold,
         fontSize = 48.sp,
         lineHeight = 52.sp,
-        letterSpacing = (-1.5).sp
+        letterSpacing = 2.sp
     ),
     displayMedium = TextStyle(
-        fontFamily = GameteractFontFamily,
+        fontFamily = SpaceGrotesk,
         fontWeight = FontWeight.Bold,
         fontSize = 36.sp,
         lineHeight = 40.sp,
-        letterSpacing = (-1).sp
+        letterSpacing = 1.5.sp
     ),
     displaySmall = TextStyle(
-        fontFamily = GameteractFontFamily,
+        fontFamily = SpaceGrotesk,
         fontWeight = FontWeight.SemiBold,
         fontSize = 28.sp,
         lineHeight = 32.sp,
-        letterSpacing = (-0.5).sp
+        letterSpacing = 1.sp
     ),
 
-    // Headlines — section headers
+    // ── Headlines ──
     headlineLarge = TextStyle(
-        fontFamily = GameteractFontFamily,
+        fontFamily = SpaceGrotesk,
         fontWeight = FontWeight.Bold,
         fontSize = 24.sp,
         lineHeight = 28.sp,
-        letterSpacing = (-0.5).sp
+        letterSpacing = 0.5.sp
     ),
     headlineMedium = TextStyle(
-        fontFamily = GameteractFontFamily,
+        fontFamily = SpaceGrotesk,
         fontWeight = FontWeight.SemiBold,
         fontSize = 20.sp,
         lineHeight = 24.sp,
-        letterSpacing = (-0.25).sp
+        letterSpacing = 0.5.sp
     ),
     headlineSmall = TextStyle(
-        fontFamily = GameteractFontFamily,
+        fontFamily = SpaceGrotesk,
         fontWeight = FontWeight.SemiBold,
         fontSize = 18.sp,
         lineHeight = 22.sp,
-        letterSpacing = 0.sp
+        letterSpacing = 0.25.sp
     ),
 
-    // Title — card titles, nav items
+    // ── Title ──
     titleLarge = TextStyle(
-        fontFamily = GameteractFontFamily,
-        fontWeight = FontWeight.Bold,
+        fontFamily = SpaceGrotesk,
+        fontWeight = FontWeight.SemiBold,
         fontSize = 20.sp,
         lineHeight = 24.sp,
         letterSpacing = 0.sp
     ),
     titleMedium = TextStyle(
-        fontFamily = GameteractFontFamily,
-        fontWeight = FontWeight.SemiBold,
+        fontFamily = FontFamily.Default,
+        fontWeight = FontWeight.Medium,
         fontSize = 16.sp,
-        lineHeight = 20.sp,
-        letterSpacing = 0.15.sp
+        lineHeight = 22.sp,
+        letterSpacing = 0.1.sp
     ),
     titleSmall = TextStyle(
-        fontFamily = GameteractFontFamily,
+        fontFamily = FontFamily.Default,
         fontWeight = FontWeight.Medium,
         fontSize = 14.sp,
-        lineHeight = 18.sp,
+        lineHeight = 20.sp,
         letterSpacing = 0.1.sp
     ),
 
-    // Body
+    // ── Body ──
     bodyLarge = TextStyle(
-        fontFamily = GameteractFontFamily,
+        fontFamily = FontFamily.Default,
         fontWeight = FontWeight.Normal,
         fontSize = 16.sp,
-        lineHeight = 22.sp,
-        letterSpacing = 0.25.sp
+        lineHeight = 24.sp,
+        letterSpacing = 0.sp
     ),
     bodyMedium = TextStyle(
-        fontFamily = GameteractFontFamily,
+        fontFamily = FontFamily.Default,
         fontWeight = FontWeight.Normal,
         fontSize = 14.sp,
         lineHeight = 20.sp,
-        letterSpacing = 0.25.sp
+        letterSpacing = 0.sp
     ),
     bodySmall = TextStyle(
-        fontFamily = GameteractFontFamily,
+        fontFamily = FontFamily.Default,
         fontWeight = FontWeight.Normal,
         fontSize = 12.sp,
         lineHeight = 16.sp,
-        letterSpacing = 0.4.sp
+        letterSpacing = 0.sp
     ),
 
-    // Label — buttons, chips, tags
+    // ── Label ──
     labelLarge = TextStyle(
-        fontFamily = GameteractFontFamily,
-        fontWeight = FontWeight.Bold,
+        fontFamily = FontFamily.Default,
+        fontWeight = FontWeight.Medium,
         fontSize = 14.sp,
         lineHeight = 18.sp,
         letterSpacing = 0.5.sp
     ),
     labelMedium = TextStyle(
-        fontFamily = GameteractFontFamily,
-        fontWeight = FontWeight.SemiBold,
+        fontFamily = FontFamily.Default,
+        fontWeight = FontWeight.Medium,
         fontSize = 12.sp,
         lineHeight = 16.sp,
         letterSpacing = 0.5.sp
     ),
     labelSmall = TextStyle(
-        fontFamily = GameteractFontFamily,
+        fontFamily = FontFamily.Default,
         fontWeight = FontWeight.Medium,
         fontSize = 10.sp,
         lineHeight = 14.sp,

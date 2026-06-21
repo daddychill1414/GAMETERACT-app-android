@@ -1,0 +1,50 @@
+# Implement 6-Digit OTP Email Verification
+
+We will update the authentication flow to support an in-app 6-digit verification code sent via email. When a user signs up, instead of immediately logging them in or sending a magic link, the app will display a screen to enter the 6-digit code.
+
+> [!IMPORTANT]  
+> **User Review Required: Supabase Configuration**
+> For this to work, you MUST update your Supabase email templates to send a 6-digit code instead of a magic link.
+> 1. Go to your **Supabase Dashboard** -> **Authentication** -> **Email Templates**.
+> 2. Select the **Confirm signup** template.
+> 3. Change the message to include the `{{ .Token }}` variable instead of the URL. For example:
+>    ```
+>    Your verification code is: {{ .Token }}
+>    ```
+> 4. Ensure **Confirm email** is enabled in **Authentication** -> **Providers** -> **Email**.
+
+## Proposed Changes
+
+### Domain & Data Layer
+Summary of changes to the repository interfaces and implementations.
+
+#### [MODIFY] [AuthRepository.kt](file:///c:/Users/ranie/.gemini/antigravity/scratch/GAMETERACT/app/src/main/java/com/gameteract/app/domain/repository/AuthRepository.kt)
+- Add a new method `verifyEmailOtp(email: String, otp: String): Result<Unit>` to handle the 6-digit verification code.
+
+#### [MODIFY] [SupabaseAuthRepository.kt](file:///c:/Users/ranie/.gemini/antigravity/scratch/GAMETERACT/app/src/main/java/com/gameteract/app/data/supabase/SupabaseAuthRepository.kt)
+- Implement `verifyEmailOtp` using the Supabase `client.auth.verifyEmailOtp(...)` method.
+
+---
+
+### UI Layer
+Summary of changes to the ViewModels and Screens.
+
+#### [MODIFY] [AuthViewModel.kt](file:///c:/Users/ranie/.gemini/antigravity/scratch/GAMETERACT/app/src/main/java/com/gameteract/app/ui/auth/AuthViewModel.kt)
+- Add state variables: `isVerifyingOtp` (boolean) and `otpCode` (string).
+- Update the `signUp` flow to stop and show the OTP verification screen if successful, rather than marking `authSuccess = true`.
+- Add a `verifyOtp()` function to submit the code.
+
+#### [MODIFY] [AuthScreen.kt](file:///c:/Users/ranie/.gemini/antigravity/scratch/GAMETERACT/app/src/main/java/com/gameteract/app/ui/auth/AuthScreen.kt)
+- Add a new UI view that renders when `isVerifyingOtp == true`. 
+- The view will display a text field for the 6-digit code, a "Verify" button, and instructions to check their email.
+
+## Verification Plan
+
+### Manual Verification
+- After applying the changes, you will need to update your Supabase Email Template (see Important note above).
+- Build and run the app.
+- Attempt to sign up a new test account.
+- The app should pause on an "Enter Verification Code" screen.
+- Check the email inbox for the 6-digit code.
+- Enter the code into the app.
+- The app should transition to the main profile screen upon success.

@@ -1,0 +1,60 @@
+# GAMETERACT Minimalist Redesign Plan
+
+This plan outlines the steps to transform GAMETERACT from a standard "Cyberpunk Neon" aesthetic into a premium, minimalist, and brutalist-inspired interface, drawing directly from your design principles ("Midnight Luxe" / "Brutalist Signal").
+
+## User Review Required
+
+> [!IMPORTANT]
+> **Aesthetic Choice:** I am proposing we go with a hybrid of **"Brutalist Signal"** and **"Midnight Luxe"**. 
+> - **Palette:** Pure Obsidian Black (`#0B0B0B`) background, Off-White/Paper (`#F5F3EE`) text, and a stark **Signal Red** (`#E63B2E`) or **Champagne Gold** (`#C9A84C`) as the single accent color. 
+> - Please let me know which accent color you prefer: **Red** (More aggressive/gamer) or **Gold** (More luxury/exclusive)?
+
+> [!NOTE]
+> **Typography:** Since downloading and bundling custom fonts (like Space Grotesk / JetBrains Mono) requires adding `.ttf` files to your `res/font/` folder, I will write the `Type.kt` infrastructure for it. *Are you okay with me downloading these open-source Google Fonts and adding them to your project repository during execution?*
+
+## Proposed Changes
+
+### Theme & Foundation
+
+#### [MODIFY] [Color.kt](file:///c:/Users/ranie/.gemini/antigravity/scratch/GAMETERACT/app/src/main/java/com/gameteract/app/ui/theme/Color.kt)
+- Strip out ElectricViolet and NeonPurple gradients.
+- Introduce `Obsidian`, `PaperWhite`, `SlateDark`, and the chosen `Accent` color.
+- Define pure, high-contrast semantic colors.
+
+#### [MODIFY] [Theme.kt](file:///c:/Users/ranie/.gemini/antigravity/scratch/GAMETERACT/app/src/main/java/com/gameteract/app/ui/theme/Theme.kt)
+- Update `darkColorScheme` to map to the new minimalist palette.
+- Adjust `GameteractShapes` to remove intermediate rounded corners. We will use either stark straight edges (0dp) or pill shapes (100dp) for maximum contrast, removing the generic 8dp/12dp curves.
+
+#### [MODIFY] [Type.kt](file:///c:/Users/ranie/.gemini/antigravity/scratch/GAMETERACT/app/src/main/java/com/gameteract/app/ui/theme/Type.kt)
+- Create dual-font architecture:
+  - `DisplayFontFamily` (e.g., Space Grotesk) for massive, impactful headings with tight letter spacing.
+  - `MonoFontFamily` (e.g., JetBrains Mono) for tiny stats, labels, and micro-copy.
+- Overhaul all `TextStyle` definitions to increase contrast between massive display text and tiny data labels.
+
+#### [MODIFY] [Background.kt](file:///c:/Users/ranie/.gemini/antigravity/scratch/GAMETERACT/app/src/main/java/com/gameteract/app/ui/theme/Background.kt)
+- Remove the 90px glowing cyber grid.
+- Implement a `noiseOverlay` modifier: A pure `Obsidian` background with a generated or drawn microscopic static noise texture to give it a raw, tactile "print" feel.
+
+---
+
+### UI Components
+
+#### [MODIFY] [GlowingButton.kt](file:///c:/Users/ranie/.gemini/antigravity/scratch/GAMETERACT/app/src/main/java/com/gameteract/app/ui/components/GlowingButton.kt)
+- Rename/Refactor to `MagneticButton` or `MinimalButton`.
+- Remove continuous glow animations.
+- Implement a high-tension scale effect (`scale(0.97f)`) on press, with a solid, sleek styling (e.g., solid off-white text on an Obsidian surface with a 1px accent border).
+
+#### [MODIFY] [GameChip.kt](file:///c:/Users/ranie/.gemini/antigravity/scratch/GAMETERACT/app/src/main/java/com/gameteract/app/ui/components/GameChip.kt)
+- Remove neon borders.
+- Convert to a raw, brutalist "tag" style using the Monospace font, perhaps with "tech brackets" like `[ VALORANT ]` or a simple frosted glass background.
+
+#### [MODIFY] [PlaystyleBars.kt](file:///c:/Users/ranie/.gemini/antigravity/scratch/GAMETERACT/app/src/main/java/com/gameteract/app/ui/components/PlaystyleBars.kt)
+- Remove gradient fills.
+- Redesign as precise, clinical "Telemetry" bars. Thin 2dp lines with stark accent-colored indicators and monospace percentage readouts.
+
+## Verification Plan
+
+### Manual Verification
+- Launch the app locally and verify the Landing Screen, Auth Screen, and Profile Screen reflect the new Obsidian/Minimalist palette.
+- Verify that the typography scales correctly and feels intentional.
+- Verify the new button micro-interactions feel snappy and physical, lacking generic "floaty" animations.

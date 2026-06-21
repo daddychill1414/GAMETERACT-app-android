@@ -4,6 +4,7 @@ package com.gameteract.app.ui.navigation
  * Sealed class representing all navigation routes in the app.
  */
 sealed class Screen(val route: String) {
+    object Splash : Screen("splash")
     object AuthLanding : Screen("auth_landing")
     object Auth : Screen("auth/{isSignUp}") {
         fun createRoute(isSignUp: Boolean) = "auth/$isSignUp"

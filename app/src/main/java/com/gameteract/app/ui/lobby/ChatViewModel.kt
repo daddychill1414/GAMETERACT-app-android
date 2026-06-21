@@ -80,6 +80,16 @@ class ChatViewModel(
         // Optimistically clear the input
         messageText = ""
 
+        val optimisticMessage = Message(
+            id = java.util.UUID.randomUUID().toString(),
+            matchId = matchId,
+            senderId = uid,
+            text = text,
+            timestamp = System.currentTimeMillis()
+        )
+        // Add to local state immediately
+        messages = messages + optimisticMessage
+
         viewModelScope.launch {
             chatRepository.sendMessage(matchId, uid, text)
         }

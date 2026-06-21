@@ -206,7 +206,7 @@ MERGED from [androidx.startup:startup-runtime:1.2.0] C:\Users\ranie\.gradle\cach
 	tools:targetApi
 		ADDED from C:\Users\ranie\.gemini\antigravity\scratch\GAMETERACT\app\src\main\AndroidManifest.xml:16:9-29
 	android:icon
-		ADDED from C:\Users\ranie\.gemini\antigravity\scratch\GAMETERACT\app\src\main\AndroidManifest.xml:12:9-48
+		ADDED from C:\Users\ranie\.gemini\antigravity\scratch\GAMETERACT\app\src\main\AndroidManifest.xml:12:9-49
 	android:allowBackup
 		ADDED from C:\Users\ranie\.gemini\antigravity\scratch\GAMETERACT\app\src\main\AndroidManifest.xml:11:9-35
 	android:theme

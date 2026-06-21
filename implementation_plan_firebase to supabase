@@ -1,0 +1,350 @@
+# GAMETERACT: Firebase → Supabase Migration Plan
+
+Migrating the entire backend from **Firebase** (Auth + Firestore + Storage) to **Supabase** (GoTrue Auth + Postgres + Storage). Thanks to our clean MVVM architecture with repository interfaces in the domain layer, **zero UI or ViewModel changes are required** — we only replace the `data` layer implementations and swap the DI wiring.
+
+---
+
+## User Review Required
+
+> [!IMPORTANT]
+> **Supabase Project Required.** Before execution, you must create a Supabase project at [supabase.com](https://supabase.com) and provide:
+> 1. Your **Supabase Project URL** (e.g., `https://xxxx.supabase.co`)
+> 2. Your **Anon/Public API Key** (found in Dashboard → Settings → API)
+>
+> These will be stored in `local.properties` and read at build time via `BuildConfig`.
+
+> [!WARNING]
+> **Breaking Change: Firebase removal.** The `google-services.json` file and `com.google.gms.google-services` plugin will be removed. The app will no longer depend on Google Play Services for auth or data. If you want to keep Firebase Crashlytics or Analytics separately, let me know before I proceed.
+
+> [!CAUTION]
+> **Data Migration:** This plan covers the **code migration only**. Any existing user data in Firestore will NOT be automatically transferred to Supabase. If you have production data, we'd need a separate data migration script.
+
+---
+
+## Open Questions
+
+1. **Email Confirmation:** Should Supabase require email confirmation on sign-up, or should we disable it for now (faster dev iteration)?
+2. **Storage Bucket Privacy:** Should the `avatars` bucket be **public** (simpler — direct URL access) or **private** (more secure — requires signed URLs)?
+3. **Do you want to keep the Mock repositories** as a fallback/dev mode, or remove them entirely now that we're wiring up a real backend?
+
+---
+
+## Architecture Overview
+
+```mermaid
+graph LR
+    subgraph "UI Layer (UNCHANGED)"
+        A[Compose Screens]
+        B[ViewModels]
+    end
+    subgraph "Domain Layer (UNCHANGED)"
+        C[Repository Interfaces]
+        D[Domain Models]
+    end
+    subgraph "Data Layer (REPLACED)"
+        E["SupabaseAuthRepository"]
+        F["SupabaseProfileRepository"]
+        G["SupabaseMatchRepository"]
+        H["SupabaseChatRepository"]
+        I["SupabaseStorageRepository"]
+    end
+    subgraph "Backend"
+        J["Supabase (Postgres + Auth + Storage + Realtime)"]
+    end
+    A --> B --> C
+    C --> E & F & G & H & I
+    E & F & G & H & I --> J
+```
+
+---
+
+## Proposed Changes
+
+### 1. Gradle & Build Config
+
+#### [MODIFY] [libs.versions.toml](file:///C:/Users/ranie/.gemini/antigravity/scratch/GAMETERACT/gradle/libs.versions.toml)
+- **Remove:** `firebase-bom`, `firebase-auth`, `firebase-firestore`, `firebase-storage`, `google-services` plugin, `kotlinx-coroutines-play-services`
+- **Add:**
+  ```toml
+  # Supabase
+  supabase-bom = "3.6.0"
+  ktor = "3.4.3"
+  serialization = "1.6.3"
+  serialization-plugin = "2.1.0"
+  
+  # Libraries
+  supabase-bom = { group = "io.github.jan-tennert.supabase", name = "bom", version.ref = "supabase-bom" }
+  supabase-postgrest = { group = "io.github.jan-tennert.supabase", name = "postgrest-kt" }
+  supabase-auth = { group = "io.github.jan-tennert.supabase", name = "auth-kt" }
+  supabase-storage = { group = "io.github.jan-tennert.supabase", name = "storage-kt" }
+  supabase-realtime = { group = "io.github.jan-tennert.supabase", name = "realtime-kt" }
+  ktor-client-android = { group = "io.ktor", name = "ktor-client-android", version.ref = "ktor" }
+  kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "serialization" }
+  
+  # Plugins
+  kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "serialization-plugin" }
+  ```
+
+#### [MODIFY] [build.gradle.kts (project)](file:///C:/Users/ranie/.gemini/antigravity/scratch/GAMETERACT/build.gradle.kts)
+- Remove `google-services` plugin
+- Add `kotlin-serialization` plugin (apply false)
+
+#### [MODIFY] [build.gradle.kts (app)](file:///C:/Users/ranie/.gemini/antigravity/scratch/GAMETERACT/app/build.gradle.kts)
+- Remove `google.services` plugin
+- Add `kotlin.serialization` plugin
+- Swap Firebase dependencies → Supabase dependencies
+- Add `buildConfigField` to inject Supabase URL + Key from `local.properties`
+- Enable `buildConfig = true` in `buildFeatures`
+
+---
+
+### 2. Supabase Client Singleton
+
+#### [NEW] [SupabaseClient.kt](file:///C:/Users/ranie/.gemini/antigravity/scratch/GAMETERACT/app/src/main/java/com/gameteract/app/data/supabase/SupabaseClient.kt)
+Central Supabase client initialization with all plugins:
+```kotlin
+object GameteractSupabase {
+    val client = createSupabaseClient(
+        supabaseUrl = BuildConfig.SUPABASE_URL,
+        supabaseKey = BuildConfig.SUPABASE_ANON_KEY
+    ) {
+        install(Auth)
+        install(Postgrest)
+        install(Storage)
+        install(Realtime)
+    }
+}
+```
+
+#### [NEW] [SupabaseConstants.kt](file:///C:/Users/ranie/.gemini/antigravity/scratch/GAMETERACT/app/src/main/java/com/gameteract/app/data/supabase/SupabaseConstants.kt)
+Replaces `FirebaseConstants.kt`. Contains table names, column names, and bucket names:
+```kotlin
+object SupabaseConstants {
+    const val TABLE_USERS = "users"
+    const val TABLE_SWIPES = "swipes"
+    const val TABLE_MATCHES = "matches"
+    const val TABLE_MESSAGES = "messages"
+    const val BUCKET_AVATARS = "avatars"
+}
+```
+
+---
+
+### 3. Database Schema (Supabase SQL Editor)
+
+> [!NOTE]
+> You'll run this SQL in the Supabase Dashboard → SQL Editor before the app can work. I'll also provide it as a `.sql` file in the project.
+
+#### [NEW] [schema.sql](file:///C:/Users/ranie/.gemini/antigravity/scratch/GAMETERACT/supabase/schema.sql)
+
+```sql
+-- ==========================================
+-- GAMETERACT Supabase Schema
+-- ==========================================
+
+-- 1. USERS (profiles)
+CREATE TABLE public.users (
+    uid UUID PRIMARY KEY DEFAULT auth.uid(),
+    gamer_tag TEXT NOT NULL DEFAULT '',
+    platform TEXT NOT NULL DEFAULT 'PC',
+    top_games TEXT[] DEFAULT '{}',
+    aggression REAL DEFAULT 0.5,
+    teamwork REAL DEFAULT 0.5,
+    strategy REAL DEFAULT 0.5,
+    bio TEXT DEFAULT '',
+    avatar_url TEXT,
+    created_at BIGINT DEFAULT (EXTRACT(EPOCH FROM NOW()) * 1000)::BIGINT
+);
+
+ALTER TABLE public.users ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Users can read all profiles" ON public.users FOR SELECT USING (true);
+CREATE POLICY "Users can insert own profile" ON public.users FOR INSERT WITH CHECK (auth.uid() = uid);
+CREATE POLICY "Users can update own profile" ON public.users FOR UPDATE USING (auth.uid() = uid);
+
+-- 2. SWIPES
+CREATE TABLE public.swipes (
+    id TEXT PRIMARY KEY,  -- "{swiperId}_{swipedId}"
+    swiper_id UUID REFERENCES public.users(uid) NOT NULL,
+    swiped_id UUID REFERENCES public.users(uid) NOT NULL,
+    action TEXT NOT NULL,  -- 'LEFT' or 'RIGHT'
+    timestamp BIGINT DEFAULT (EXTRACT(EPOCH FROM NOW()) * 1000)::BIGINT,
+    UNIQUE(swiper_id, swiped_id)
+);
+
+ALTER TABLE public.swipes ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Users can read own swipes" ON public.swipes FOR SELECT USING (auth.uid() = swiper_id);
+CREATE POLICY "Users can insert own swipes" ON public.swipes FOR INSERT WITH CHECK (auth.uid() = swiper_id);
+
+-- 3. MATCHES
+CREATE TABLE public.matches (
+    match_id TEXT PRIMARY KEY,
+    user_ids UUID[] NOT NULL,
+    matched_at BIGINT DEFAULT (EXTRACT(EPOCH FROM NOW()) * 1000)::BIGINT,
+    last_message TEXT
+);
+
+ALTER TABLE public.matches ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Users can read own matches" ON public.matches FOR SELECT USING (auth.uid() = ANY(user_ids));
+CREATE POLICY "Users can insert matches" ON public.matches FOR INSERT WITH CHECK (auth.uid() = ANY(user_ids));
+CREATE POLICY "Users can update own matches" ON public.matches FOR UPDATE USING (auth.uid() = ANY(user_ids));
+
+-- 4. MESSAGES
+CREATE TABLE public.messages (
+    id TEXT PRIMARY KEY,
+    match_id TEXT REFERENCES public.matches(match_id) NOT NULL,
+    sender_id UUID REFERENCES public.users(uid) NOT NULL,
+    text TEXT NOT NULL,
+    timestamp BIGINT DEFAULT (EXTRACT(EPOCH FROM NOW()) * 1000)::BIGINT
+);
+
+ALTER TABLE public.messages ENABLE ROW LEVEL SECURITY;
+-- Users can read messages in their matches
+CREATE POLICY "Users can read messages in own matches" ON public.messages FOR SELECT
+    USING (EXISTS (SELECT 1 FROM public.matches WHERE match_id = messages.match_id AND auth.uid() = ANY(user_ids)));
+CREATE POLICY "Users can send messages in own matches" ON public.messages FOR INSERT
+    WITH CHECK (auth.uid() = sender_id AND EXISTS (SELECT 1 FROM public.matches WHERE match_id = messages.match_id AND auth.uid() = ANY(user_ids)));
+
+-- 5. Storage bucket (run via Dashboard or API)
+-- Create a public bucket named 'avatars' in Dashboard → Storage
+```
+
+---
+
+### 4. Domain Model Updates
+
+#### [MODIFY] [UserProfile.kt](file:///C:/Users/ranie/.gemini/antigravity/scratch/GAMETERACT/app/src/main/java/com/gameteract/app/domain/model/UserProfile.kt)
+- Add `@Serializable` annotation
+- Rename `toMap()`/`fromMap()` to use `@SerialName` annotations for snake_case column mapping
+- Flatten `PlaystyleProfile` fields (`aggression`, `teamwork`, `strategy`) into the top-level data class to match the flat Postgres schema
+
+#### [MODIFY] [Match.kt](file:///C:/Users/ranie/.gemini/antigravity/scratch/GAMETERACT/app/src/main/java/com/gameteract/app/domain/model/Match.kt)
+- Add `@Serializable` annotation with `@SerialName` for `match_id`, `user_ids`, `matched_at`, `last_message`
+
+#### [MODIFY] [Message.kt](file:///C:/Users/ranie/.gemini/antigravity/scratch/GAMETERACT/app/src/main/java/com/gameteract/app/domain/model/Message.kt)
+- Add `@Serializable` annotation with `@SerialName` for `match_id`, `sender_id`
+
+> [!NOTE]
+> We keep the `toMap()`/`fromMap()` methods for backward compatibility with mock repos, but the Supabase repos will use `@Serializable` for automatic JSON serialization.
+
+---
+
+### 5. New Supabase Repository Implementations
+
+All new files go in `data/supabase/` package.
+
+#### [NEW] [SupabaseAuthRepository.kt](file:///C:/Users/ranie/.gemini/antigravity/scratch/GAMETERACT/app/src/main/java/com/gameteract/app/data/supabase/SupabaseAuthRepository.kt)
+**Firebase → Supabase mapping:**
+| Firebase | Supabase |
+|---|---|
+| `FirebaseAuth.createUserWithEmailAndPassword()` | `supabase.auth.signUpWith(Email) { ... }` |
+| `FirebaseAuth.signInWithEmailAndPassword()` | `supabase.auth.signInWith(Email) { ... }` |
+| `FirebaseAuth.signOut()` | `supabase.auth.signOut()` |
+| `auth.currentUser?.uid` | `supabase.auth.currentUserOrNull()?.id` |
+| Writing user doc to Firestore on signup | `supabase.from("users").insert(...)` on signup |
+
+#### [NEW] [SupabaseProfileRepository.kt](file:///C:/Users/ranie/.gemini/antigravity/scratch/GAMETERACT/app/src/main/java/com/gameteract/app/data/supabase/SupabaseProfileRepository.kt)
+**Firebase → Supabase mapping:**
+| Firebase | Supabase |
+|---|---|
+| `firestore.collection("users").document(uid).set(data)` | `supabase.from("users").upsert(profile)` |
+| `firestore.collection("users").document(uid).get()` | `supabase.from("users").select { filter { eq("uid", uid) } }.decodeSingle()` |
+| `usersCollection.addSnapshotListener` (real-time) | `supabase.from("users").selectAsFlow(UserProfile::uid)` |
+
+#### [NEW] [SupabaseMatchRepository.kt](file:///C:/Users/ranie/.gemini/antigravity/scratch/GAMETERACT/app/src/main/java/com/gameteract/app/data/supabase/SupabaseMatchRepository.kt)
+**Firebase → Supabase mapping:**
+| Firebase | Supabase |
+|---|---|
+| `swipesCollection.document(id).set(data)` | `supabase.from("swipes").upsert(swipeData)` |
+| `swipesCollection.document(reverseId).get()` | `supabase.from("swipes").select { filter { eq("id", reverseId) } }` |
+| `matchesCollection.document(id).set(match)` | `supabase.from("matches").insert(match)` |
+| `matchesCollection.whereArrayContains("users", uid).addSnapshotListener` | `supabase.from("matches").selectAsFlow(Match::matchId)` + client-side filter OR Realtime channel with `postgresChangeFlow` |
+
+#### [NEW] [SupabaseChatRepository.kt](file:///C:/Users/ranie/.gemini/antigravity/scratch/GAMETERACT/app/src/main/java/com/gameteract/app/data/supabase/SupabaseChatRepository.kt)
+**Firebase → Supabase mapping:**
+| Firebase | Supabase |
+|---|---|
+| Subcollection `matches/{id}/messages` | Flat `messages` table with `match_id` FK |
+| `messagesCollection.orderBy("timestamp").addSnapshotListener` | Realtime channel: `postgresChangeFlow(INSERT, table = "messages")` filtered by `match_id` |
+| `messagesCollection.document(id).set(message)` | `supabase.from("messages").insert(message)` |
+| Update match's `lastMessage` | `supabase.from("matches").update({ set("last_message", text) }) { filter { eq("match_id", matchId) } }` |
+
+#### [NEW] [SupabaseStorageRepository.kt](file:///C:/Users/ranie/.gemini/antigravity/scratch/GAMETERACT/app/src/main/java/com/gameteract/app/data/supabase/SupabaseStorageRepository.kt)
+**Firebase → Supabase mapping:**
+| Firebase | Supabase |
+|---|---|
+| `storage.reference.child("avatars/$uid/$fileName")` | `supabase.storage.from("avatars")` |
+| `storageRef.putFile(uri).await()` | `bucket.upload("$uid/$fileName", fileBytes)` |
+| `storageRef.downloadUrl.await()` | `bucket.publicUrl("$uid/$fileName")` |
+
+---
+
+### 6. DI Wiring
+
+#### [MODIFY] [AppContainer.kt](file:///C:/Users/ranie/.gemini/antigravity/scratch/GAMETERACT/app/src/main/java/com/gameteract/app/di/AppContainer.kt)
+Swap all `Mock*Repository()` → `Supabase*Repository()`:
+```kotlin
+object AppContainer {
+    val authRepository: AuthRepository by lazy { SupabaseAuthRepository() }
+    val profileRepository: ProfileRepository by lazy { SupabaseProfileRepository() }
+    val storageRepository: StorageRepository by lazy { SupabaseStorageRepository() }
+    val matchRepository: MatchRepository by lazy { SupabaseMatchRepository() }
+    val chatRepository: ChatRepository by lazy { SupabaseChatRepository() }
+}
+```
+
+---
+
+### 7. Cleanup
+
+#### [DELETE] [FirebaseConstants.kt](file:///C:/Users/ranie/.gemini/antigravity/scratch/GAMETERACT/app/src/main/java/com/gameteract/app/data/firebase/FirebaseConstants.kt)
+No longer needed — replaced by `SupabaseConstants.kt`.
+
+#### [DELETE] `google-services.json`
+Firebase config file no longer required.
+
+#### [MODIFY] [StorageRepository.kt](file:///C:/Users/ranie/.gemini/antigravity/scratch/GAMETERACT/app/src/main/java/com/gameteract/app/domain/repository/StorageRepository.kt)
+Update docstring from "Firebase Storage" to "Supabase Storage".
+
+#### [MODIFY] [AuthRepository.kt](file:///C:/Users/ranie/.gemini/antigravity/scratch/GAMETERACT/app/src/main/java/com/gameteract/app/domain/repository/AuthRepository.kt)
+Update docstring from "Firebase Auth" to "Supabase Auth".
+
+---
+
+## File Summary
+
+| Action | File | Purpose |
+|--------|------|---------|
+| MODIFY | `libs.versions.toml` | Swap Firebase → Supabase deps |
+| MODIFY | `build.gradle.kts` (project) | Remove google-services, add serialization |
+| MODIFY | `build.gradle.kts` (app) | Swap deps, add BuildConfig fields |
+| NEW | `data/supabase/SupabaseClient.kt` | Client singleton |
+| NEW | `data/supabase/SupabaseConstants.kt` | Table/bucket names |
+| NEW | `supabase/schema.sql` | Database DDL + RLS |
+| MODIFY | `domain/model/UserProfile.kt` | Add @Serializable |
+| MODIFY | `domain/model/Match.kt` | Add @Serializable |
+| MODIFY | `domain/model/Message.kt` | Add @Serializable |
+| NEW | `data/supabase/SupabaseAuthRepository.kt` | Auth impl |
+| NEW | `data/supabase/SupabaseProfileRepository.kt` | Profile CRUD impl |
+| NEW | `data/supabase/SupabaseMatchRepository.kt` | Swipe + match impl |
+| NEW | `data/supabase/SupabaseChatRepository.kt` | Realtime chat impl |
+| NEW | `data/supabase/SupabaseStorageRepository.kt` | Avatar upload impl |
+| MODIFY | `di/AppContainer.kt` | Rewire to Supabase repos |
+| DELETE | `data/firebase/FirebaseConstants.kt` | No longer needed |
+| DELETE | `google-services.json` | No longer needed |
+
+---
+
+## Verification Plan
+
+### Build Verification
+- Run `./gradlew assembleDebug` to confirm clean compilation after all changes.
+
+### Manual Verification
+1. **Auth Flow:** Sign up → verify user appears in Supabase Dashboard → Sign out → Sign in
+2. **Onboarding:** Complete onboarding → verify profile row in `users` table
+3. **Swipe & Match:** Swipe right on a pre-seeded user who swiped right on you → verify `swipes` and `matches` rows
+4. **Chat:** Open a match → send messages → verify `messages` rows and real-time delivery
+5. **Storage:** Upload avatar → verify file in Supabase Storage → verify URL loads in app
+
+### Realtime Verification
+- Open two emulator instances. Match between them. Verify chat messages appear in real-time on both devices.

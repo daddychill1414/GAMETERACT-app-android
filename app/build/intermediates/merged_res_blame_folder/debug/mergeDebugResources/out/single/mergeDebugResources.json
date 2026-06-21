@@ -1,6 +1,34 @@
 [
     {
-        "merged": "com.gameteract.app-debug-4:/drawable_ic_launcher_gt.xml.flat",
-        "source": "com.gameteract.app-main-6:/drawable/ic_launcher_gt.xml"
+        "merged": "C:\\Users\\ranie\\.gradle\\daemon\\9.4.1\\com.gameteract.app-debug-4:\\drawable_ic_launcher_gt.xml.flat",
+        "source": "C:\\Users\\ranie\\.gradle\\daemon\\9.4.1\\com.gameteract.app-main-6:\\drawable\\ic_launcher_gt.xml"
+    },
+    {
+        "merged": "C:\\Users\\ranie\\.gradle\\daemon\\9.4.1\\com.gameteract.app-debug-4:\\drawable_gameteract_logo.png.flat",
+        "source": "C:\\Users\\ranie\\.gradle\\daemon\\9.4.1\\com.gameteract.app-main-6:\\drawable\\gameteract_logo.png"
+    },
+    {
+        "merged": "C:\\Users\\ranie\\.gradle\\daemon\\9.4.1\\com.gameteract.app-debug-4:\\font_space_grotesk.ttf.flat",
+        "source": "C:\\Users\\ranie\\.gradle\\daemon\\9.4.1\\com.gameteract.app-main-6:\\font\\space_grotesk.ttf"
+    },
+    {
+        "merged": "C:\\Users\\ranie\\.gradle\\daemon\\9.4.1\\com.gameteract.app-debug-4:\\font_space_mono_bold.ttf.flat",
+        "source": "C:\\Users\\ranie\\.gradle\\daemon\\9.4.1\\com.gameteract.app-main-6:\\font\\space_mono_bold.ttf"
+    },
+    {
+        "merged": "C:\\Users\\ranie\\.gradle\\daemon\\9.4.1\\com.gameteract.app-debug-4:\\font_space_mono.ttf.flat",
+        "source": "C:\\Users\\ranie\\.gradle\\daemon\\9.4.1\\com.gameteract.app-main-6:\\font\\space_mono.ttf"
+    },
+    {
+        "merged": "C:\\Users\\ranie\\.gradle\\daemon\\9.4.1\\com.gameteract.app-debug-4:\\drawable_logo_full.png.flat",
+        "source": "C:\\Users\\ranie\\.gradle\\daemon\\9.4.1\\com.gameteract.app-main-6:\\drawable\\logo_full.png"
+    },
+    {
+        "merged": "C:\\Users\\ranie\\.gradle\\daemon\\9.4.1\\com.gameteract.app-debug-4:\\drawable_logo_g.png.flat",
+        "source": "C:\\Users\\ranie\\.gradle\\daemon\\9.4.1\\com.gameteract.app-main-6:\\drawable\\logo_g.png"
+    },
+    {
+        "merged": "com.gameteract.app-debug-4:/font_orbitron_regular.ttf.flat",
+        "source": "com.gameteract.app-main-6:/font/orbitron_regular.ttf"
     }
 ]

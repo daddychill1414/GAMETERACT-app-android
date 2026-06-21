@@ -1,0 +1,30 @@
+# GAMETERACT Production Features Walkthrough
+
+The transition to Supabase is complete, and we have successfully implemented the final critical features required for a production-ready application!
+
+## 1. Moderation: Report & Block System
+To comply with App Store and Google Play guidelines regarding user-generated content and interactions:
+- **Database Schema**: Added `user_blocks` and `user_reports` tables to `schema.sql` with appropriate Row Level Security (RLS) policies.
+- **Backend Repositories**: Updated `MatchRepository` and its Supabase implementation to handle inserting block/report rows and fetching a user's blocked IDs.
+- **Client Filtering**: Both the **Lobby** (Match list) and **Stack** (Discovery queue) now dynamically filter out any users that the current user has blocked, or who have blocked the current user.
+- **Chat UI Integration**: A new dropdown options menu has been added to the `ChatScreen`'s top bar, allowing users to safely Report or Block a toxic match. Confirmation dialogs prevent accidental actions.
+
+## 2. Bandwidth Optimization: Image Compression
+To prevent users from uploading massive 10MB+ images from their high-resolution smartphone cameras (which would quickly exhaust your Supabase Storage limits):
+- **Compression Utility**: Created `ImageUtils.kt` which natively decodes, resizes, and compresses `Bitmap` images.
+- **Storage Layer Integration**: The `SupabaseStorageRepository` now intercepts the image URI before uploading it to the `avatars` bucket. It runs the image through `ImageUtils.compressImage` (targeting maximum dimensions of 1080p and 80% JPEG quality) and uploads the shrunken file, dramatically reducing load times and bandwidth consumption.
+
+## 3. Engagement: Push Notifications (FCM)
+To ensure users return to the app when they receive a new match or message:
+- **Android Client Wiring**: Integrated the `com.google.firebase:firebase-messaging` SDK into the `build.gradle.kts` files and registered `GameteractMessagingService` in the `AndroidManifest.xml` to receive push payloads.
+- **Edge Function Setup**: Scaffolded a robust TypeScript Supabase Edge Function (`supabase/functions/push-notifications/index.ts`).
+  - This function is designed to listen to `INSERT` database webhooks on the `messages` table.
+  - It fetches the recipient's FCM token from an `fcm_tokens` table and triggers a notification payload directly via the Firebase HTTP API.
+
+> [!IMPORTANT]
+> **Firebase Setup Required**
+> Since push notifications rely on Google's infrastructure, you still need to:
+> 1. Go to the [Firebase Console](https://console.firebase.google.com/) and create a project.
+> 2. Download the `google-services.json` file and place it in the `app/` directory of your Android project.
+> 3. Provide your Firebase Server Key and Supabase Service Role Key as secrets to your Supabase Edge Function.
+> 4. Deploy the Edge Function and set up a Database Webhook in the Supabase Dashboard to trigger the function on new inserts to the `messages` table.

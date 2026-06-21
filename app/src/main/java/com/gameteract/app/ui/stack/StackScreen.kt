@@ -81,12 +81,12 @@ import com.gameteract.app.domain.model.SwipeAction
 import com.gameteract.app.domain.model.UserProfile
 import com.gameteract.app.ui.components.AvatarCircle
 import com.gameteract.app.ui.components.GameChip
-import com.gameteract.app.ui.components.GlowingButton
+import com.gameteract.app.ui.components.MinimalButton
 import com.gameteract.app.ui.components.PlaystyleBars
 import com.gameteract.app.ui.components.PlaystyleBars
 import com.gameteract.app.ui.components.FloatingParticlesBackground
 import com.gameteract.app.ui.components.PulsatingLoadingIndicator
-import com.gameteract.app.ui.components.TypingText
+// Removed TypingText
 import com.gameteract.app.ui.theme.CardBorder
 import com.gameteract.app.ui.theme.DeepVoid
 import com.gameteract.app.ui.theme.ElectricViolet
@@ -137,7 +137,7 @@ fun StackScreen(
             )
 
             // ── Typing animation subtitle ──
-            TypingText(
+            Text(
                 text = "Swipe right to squad up",
                 modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp)
             )
@@ -545,7 +545,7 @@ private fun ProfileCard(
                         shape = RoundedCornerShape(8.dp)
                     ) {
                         Text(
-                            text = if (swipeProgress > 0) "SQUAD UP 🎮" else "NOPE ✕",
+                            text = if (swipeProgress > 0) "SQUAD UP" else "NOPE ✕",
                             style = MaterialTheme.typography.headlineMedium,
                             fontWeight = FontWeight.Bold,
                             color = overlayColor,
@@ -578,10 +578,14 @@ private fun EmptyStackView() {
         verticalArrangement = Arrangement.Center,
         modifier = Modifier.padding(32.dp)
     ) {
-        Text(
-            text = "🎮",
-            fontSize = 64.sp,
-            modifier = Modifier.offset(y = floatOffset.dp)
+        androidx.compose.foundation.Image(
+            painter = androidx.compose.ui.res.painterResource(id = com.gameteract.app.R.drawable.gameteract_logo),
+            contentDescription = "Gameteract Logo",
+            modifier = Modifier
+                .size(80.dp)
+                .offset(y = floatOffset.dp)
+                .clip(RoundedCornerShape(16.dp)),
+            contentScale = androidx.compose.ui.layout.ContentScale.Fit
         )
         Spacer(modifier = Modifier.height(16.dp))
         Text(
@@ -591,7 +595,7 @@ private fun EmptyStackView() {
             textAlign = TextAlign.Center
         )
         Spacer(modifier = Modifier.height(8.dp))
-        TypingText(text = "Check back later for new gamers!")
+        Text(text = "Check back later for new gamers!")
     }
 }
 
@@ -649,10 +653,14 @@ private fun MatchPopup(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier.padding(48.dp)
         ) {
-            Text(
-                text = "🎮",
-                fontSize = 80.sp,
-                modifier = Modifier.offset(y = emojiFloat.dp)
+            androidx.compose.foundation.Image(
+                painter = androidx.compose.ui.res.painterResource(id = com.gameteract.app.R.drawable.gameteract_logo),
+                contentDescription = "Gameteract Logo",
+                modifier = Modifier
+                    .size(100.dp)
+                    .offset(y = emojiFloat.dp)
+                    .clip(RoundedCornerShape(20.dp)),
+                contentScale = androidx.compose.ui.layout.ContentScale.Fit
             )
 
             Spacer(modifier = Modifier.height(24.dp))
@@ -670,11 +678,11 @@ private fun MatchPopup(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            TypingText(text = "You and your new teammate are ready to squad up!")
+            Text(text = "You and your new teammate are ready to squad up!")
 
             Spacer(modifier = Modifier.height(48.dp))
 
-            GlowingButton(
+            MinimalButton(
                 text = "GO TO LOBBY",
                 onClick = onGoToLobby,
                 modifier = Modifier.fillMaxWidth()

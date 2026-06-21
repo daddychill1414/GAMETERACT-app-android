@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">GAMETERACT</string>
     <string name="gcm_defaultSenderId" translatable="false">907585750853</string>
     <string name="google_api_key" translatable="false">AIzaSyB7xRkBhEKFdr60t1m5HQWrkHhyzL0jpN8</string>
@@ -11,5 +11,9 @@
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowBackground">#0D0B14</item>
+        
+        <item name="android:windowSplashScreenBackground" tools:targetApi="31">#0D0B14</item>
+        <item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@android:color/transparent</item>
     </style>
 </resources>

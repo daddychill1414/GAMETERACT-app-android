@@ -9,60 +9,51 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 /**
- * GAMETERACT "Midnight Violet" dark theme.
- * Dark-only — no light theme variant.
+ * GAMETERACT dark theme — deep purple void with iridescent accent.
  */
 
 private val GameteractColorScheme = darkColorScheme(
-    // Primary action color (Electric Violet)
-    primary = ElectricViolet,
-    onPrimary = PureWhite,
-    primaryContainer = SurfaceElevated,
-    onPrimaryContainer = ElectricViolet,
+    primary            = GtPrimary,
+    onPrimary          = GtBackground,
+    primaryContainer   = GtSurfaceHigh,
+    onPrimaryContainer = GtPrimary,
 
-    // Secondary (Neon Purple)
-    secondary = NeonPurple,
-    onSecondary = PureWhite,
-    secondaryContainer = SurfaceElevated,
-    onSecondaryContainer = NeonPurple,
+    secondary            = GtSecondary,
+    onSecondary          = GtTextPrimary,
+    secondaryContainer   = GtSurface,
+    onSecondaryContainer = GtSecondary,
 
-    // Tertiary
-    tertiary = NeonPurple,
-    onTertiary = PureWhite,
+    tertiary   = GtAccent,
+    onTertiary = GtBackground,
 
-    // Background & Surface
-    background = DeepVoid,
-    onBackground = PureWhite,
-    surface = MidnightSlate,
-    onSurface = PureWhite,
-    surfaceVariant = SurfaceElevated,
-    onSurfaceVariant = TextMuted,
+    background   = GtBackground,
+    onBackground = GtTextPrimary,
+    surface      = GtSurface,
+    onSurface    = GtTextPrimary,
+    surfaceVariant   = GtSurfaceHigh,
+    onSurfaceVariant = GtTextSecondary,
 
-    // Error
-    error = ErrorRed,
-    onError = PureWhite,
-    errorContainer = Color(0xFF93000A),
+    error            = GtError,
+    onError          = Color.White,
+    errorContainer   = Color(0xFF93000A),
     onErrorContainer = Color(0xFFFFDAD6),
 
-    // Outline
-    outline = CardBorder,
-    outlineVariant = CardBorder,
+    outline        = GtBorder,
+    outlineVariant = GtBorder,
 
-    // Inverse
-    inverseSurface = PureWhite,
-    inverseOnSurface = DeepVoid,
-    inversePrimary = ElectricViolet,
+    inverseSurface   = GtTextPrimary,
+    inverseOnSurface = GtBackground,
+    inversePrimary   = GtSecondary,
 
-    // Scrim
-    scrim = Color(0x80000000)
+    scrim = Color(0xCC000000)
 )
 
 private val GameteractShapes = Shapes(
     extraSmall = RoundedCornerShape(8.dp),
-    small = RoundedCornerShape(12.dp),
-    medium = RoundedCornerShape(16.dp),
-    large = RoundedCornerShape(24.dp),
-    extraLarge = RoundedCornerShape(32.dp)
+    small      = RoundedCornerShape(12.dp),
+    medium     = RoundedCornerShape(16.dp),
+    large      = RoundedCornerShape(20.dp),
+    extraLarge = RoundedCornerShape(28.dp)
 )
 
 @Composable
@@ -71,8 +62,8 @@ fun GameteractTheme(
 ) {
     MaterialTheme(
         colorScheme = GameteractColorScheme,
-        typography = GameteractTypography,
-        shapes = GameteractShapes,
-        content = content
+        typography  = GameteractTypography,
+        shapes      = GameteractShapes,
+        content     = content
     )
 }

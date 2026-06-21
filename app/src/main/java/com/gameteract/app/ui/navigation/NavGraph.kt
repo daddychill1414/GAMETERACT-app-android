@@ -40,6 +40,7 @@ import com.gameteract.app.ui.lobby.ChatScreen
 import com.gameteract.app.ui.lobby.LobbyScreen
 import com.gameteract.app.ui.onboarding.OnboardingScreen
 import com.gameteract.app.ui.stack.StackScreen
+import com.gameteract.app.ui.splash.SplashScreen
 import com.gameteract.app.ui.theme.DeepVoid
 import com.gameteract.app.ui.theme.ElectricViolet
 import com.gameteract.app.ui.theme.MidnightSlate
@@ -63,7 +64,7 @@ fun NavGraph(
 
     // Always start on the landing page
     LaunchedEffect(Unit) {
-        startDestination = Screen.AuthLanding.route
+        startDestination = Screen.Splash.route
     }
 
     if (startDestination == null) {
@@ -106,6 +107,16 @@ fun NavGraph(
                     )
                 }
             ) {
+                composable(Screen.Splash.route) {
+                    SplashScreen(
+                        onAnimationComplete = {
+                            navController.navigate(Screen.AuthLanding.route) {
+                                popUpTo(Screen.Splash.route) { inclusive = true }
+                            }
+                        }
+                    )
+                }
+
                 composable(Screen.AuthLanding.route) {
                     com.gameteract.app.ui.auth.AuthLandingScreen(
                         onNavigateToSignIn = { navController.navigate(Screen.Auth.createRoute(false)) },

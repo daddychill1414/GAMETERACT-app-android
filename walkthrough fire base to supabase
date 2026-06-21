@@ -1,0 +1,44 @@
+# GAMETERACT: Firebase to Supabase Migration Walkthrough
+
+The backend migration from Firebase to Supabase has been successfully completed! Thanks to the Clean Architecture (MVVM with domain repository interfaces), the UI and ViewModels remain completely untouched, and the swap was entirely done within the `data` and `di` layers.
+
+Here is a summary of the changes made:
+
+## 1. Dependencies and Configuration
+- Replaced all Firebase dependencies with the **Supabase Kotlin SDK (v3.6.0)** in `libs.versions.toml` and `build.gradle.kts`.
+- Added the `io.ktor:ktor-client-android` HTTP engine required by Supabase.
+- Configured `kotlinx.serialization` for JSON data mapping.
+- Added `local.properties` placeholders to securely inject your `SUPABASE_URL` and `SUPABASE_ANON_KEY` via `BuildConfig`.
+- Removed `google-services.json` and its associated plugin.
+
+## 2. Supabase Initialization
+- **[GameteractSupabase.kt](file:///C:/Users/ranie/.gemini/antigravity/scratch/GAMETERACT/app/src/main/java/com/gameteract/app/data/supabase/GameteractSupabase.kt)**: Created a centralized Supabase client singleton, initializing `Auth`, `Postgrest`, `Storage`, and `Realtime` plugins.
+- **[SupabaseConstants.kt](file:///C:/Users/ranie/.gemini/antigravity/scratch/GAMETERACT/app/src/main/java/com/gameteract/app/data/supabase/SupabaseConstants.kt)**: Replaced `FirebaseConstants`, establishing single-source-of-truth table and bucket names.
+
+## 3. Database Schema and Security
+- **[schema.sql](file:///C:/Users/ranie/.gemini/antigravity/scratch/GAMETERACT/supabase/schema.sql)**: Provided a full SQL script containing table definitions (`users`, `swipes`, `matches`, `messages`) and strict **Row Level Security (RLS)** policies ensuring users can only read/write data they have access to.
+
+## 4. Domain Model Serialization
+- Annotated `UserProfile`, `Match`, `Message`, `PlaystyleProfile`, `Platform`, and `SwipeAction` with `@Serializable`.
+- Mapped Postgres snake_case column names to Kotlin camelCase properties using `@SerialName`.
+- Flattened the `PlaystyleProfile` properties into the main `UserProfile` to match the flat database table structure, while maintaining UI backward compatibility with a computed `playstyle` property.
+
+## 5. Repository Implementations
+Replaced all Firebase implementations with Supabase equivalents:
+- **`SupabaseAuthRepository`**: Uses GoTrue `signUpWith(Email)` and `signInWith(Email)`. Automatically creates a `users` row on sign-up.
+- **`SupabaseProfileRepository`**: Uses PostgREST for CRUD and `selectAsFlow()` for real-time swipe deck discovery.
+- **`SupabaseMatchRepository`**: Handles swipes via PostgREST and automatically detects mutual matches. Subscribes to real-time updates for the match list.
+- **`SupabaseChatRepository`**: Saves messages to PostgREST and listens to live `INSERT` events via Realtime channels (`postgresChangeFlow`) for instant chat updates.
+- **`SupabaseStorageRepository`**: Reads image bytes via `ContentResolver` and uploads directly to the Supabase `avatars` bucket.
+
+## 6. Dependency Injection
+- **[AppContainer.kt](file:///C:/Users/ranie/.gemini/antigravity/scratch/GAMETERACT/app/src/main/java/com/gameteract/app/di/AppContainer.kt)**: Wired all repositories to the new `Supabase*` implementations.
+- Updated `GameteractApp.kt` to initialize the `AppContainer` with the application context (needed by the storage repository).
+
+## Next Steps for the Developer
+> [!IMPORTANT]
+> To run the app, you need to configure your Supabase project:
+> 1. In your `local.properties` file, fill in the `supabase.url` and `supabase.anon.key` values.
+> 2. Open the Supabase Dashboard, go to the **SQL Editor**, and run the contents of [schema.sql](file:///C:/Users/ranie/.gemini/antigravity/scratch/GAMETERACT/supabase/schema.sql).
+> 3. Go to **Storage** and create a public bucket named `avatars`.
+> 4. Go to **Database > Replication** and ensure `supabase_realtime` publication is enabled for `users`, `matches`, and `messages` tables.

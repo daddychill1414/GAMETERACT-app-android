@@ -27,7 +27,7 @@
         android:appComponentFactory="androidx.core.app.CoreComponentFactory"
         android:debuggable="true"
         android:extractNativeLibs="false"
-        android:icon="@drawable/ic_launcher_gt"
+        android:icon="@drawable/gameteract_logo"
         android:label="@string/app_name"
         android:supportsRtl="true"
         android:testOnly="true"

@@ -235,7 +235,12 @@ fun ChatScreen(
         ) {
             items(viewModel.messages, key = { it.id }) { message ->
                 val isMine = message.senderId == viewModel.currentUserId
-                MessageBubble(message = message, isMine = isMine)
+                MessageBubble(
+                    message = message, 
+                    isMine = isMine,
+                    avatarUrl = if (!isMine) viewModel.otherUserProfile?.avatarUrl else null,
+                    gamerTag = if (!isMine) viewModel.otherUserProfile?.gamerTag else null
+                )
             }
         }
 
@@ -296,11 +301,21 @@ fun ChatScreen(
 }
 
 @Composable
-private fun MessageBubble(message: Message, isMine: Boolean) {
+private fun MessageBubble(message: Message, isMine: Boolean, avatarUrl: String?, gamerTag: String?) {
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = if (isMine) Arrangement.End else Arrangement.Start
+        horizontalArrangement = if (isMine) Arrangement.End else Arrangement.Start,
+        verticalAlignment = Alignment.Bottom
     ) {
+        if (!isMine) {
+            AvatarCircle(
+                gamerTag = gamerTag ?: "?",
+                avatarUrl = avatarUrl,
+                size = 32.dp
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+        }
+
         Surface(
             color = if (isMine) ElectricViolet else SurfaceElevated,
             shape = RoundedCornerShape(

@@ -1,40 +1,45 @@
 package com.gameteract.app.ui.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.gameteract.app.ui.theme.ElectricViolet
-import com.gameteract.app.ui.theme.MidnightSlate
+import com.gameteract.app.ui.theme.GtPrimary
+import com.gameteract.app.ui.theme.GtSurface
+import com.gameteract.app.ui.theme.GtTextPrimary
 
 /**
- * A styled chip displaying a game name with a neon violet border.
+ * A sleek, glass-like chip for game names.
  */
 @Composable
 fun GameChip(
     gameName: String,
     modifier: Modifier = Modifier
 ) {
-    Surface(
+    val shape = RoundedCornerShape(20.dp)
+    Box(
         modifier = modifier
+            .clip(shape)
+            .background(GtSurface.copy(alpha = 0.7f))
             .border(
                 width = 1.dp,
-                color = ElectricViolet.copy(alpha = 0.5f),
-                shape = RoundedCornerShape(20.dp)
-            ),
-        shape = RoundedCornerShape(20.dp),
-        color = MidnightSlate
+                color = GtPrimary.copy(alpha = 0.3f),
+                shape = shape
+            )
+            .padding(horizontal = 14.dp, vertical = 6.dp)
     ) {
         Text(
             text = gameName,
             style = MaterialTheme.typography.labelMedium,
-            color = ElectricViolet,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+            color = GtTextPrimary
         )
     }
 }
