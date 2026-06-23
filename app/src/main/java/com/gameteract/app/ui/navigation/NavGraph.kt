@@ -7,10 +7,13 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChatBubble
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -19,6 +22,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -58,6 +62,7 @@ fun NavGraph(
 ) {
     val authRepository = remember { AppContainer.authRepository }
     val profileRepository = remember { AppContainer.profileRepository }
+    val unreadMessageRepository = remember { AppContainer.unreadMessageRepository }
     val scope = rememberCoroutineScope()
 
     var startDestination by remember { mutableStateOf<String?>(null) }
@@ -77,10 +82,14 @@ fun NavGraph(
 
     val showBottomBar = currentRoute == Screen.Stack.route || currentRoute == Screen.Lobby.route || currentRoute == Screen.Profile.route
 
+    // Observe unread message count for the badge
+    val currentUserId = authRepository.currentUserId ?: ""
+    val unreadCount by unreadMessageRepository.observeUnreadCount(currentUserId).collectAsState(initial = 0)
+
     Scaffold(
         bottomBar = {
             if (showBottomBar) {
-                BottomNavigationBar(navController, currentRoute)
+                BottomNavigationBar(navController, currentRoute, unreadCount)
             }
         },
         containerColor = DeepVoid
@@ -222,7 +231,8 @@ fun NavGraph(
 @Composable
 private fun BottomNavigationBar(
     navController: NavHostController,
-    currentRoute: String?
+    currentRoute: String?,
+    unreadCount: Int = 0
 ) {
     NavigationBar(
         containerColor = MidnightSlate,
@@ -251,7 +261,24 @@ private fun BottomNavigationBar(
         )
         
         NavigationBarItem(
-            icon = { Icon(Icons.Default.ChatBubble, contentDescription = "Lobby") },
+            icon = {
+                BadgedBox(
+                    badge = {
+                        if (unreadCount > 0) {
+                            Badge(
+                                containerColor = Color.Red,
+                                contentColor = Color.White
+                            ) {
+                                Text(
+                                    text = if (unreadCount > 99) "99+" else unreadCount.toString()
+                                )
+                            }
+                        }
+                    }
+                ) {
+                    Icon(Icons.Default.ChatBubble, contentDescription = "Lobby")
+                }
+            },
             label = { Text("Lobby") },
             selected = currentRoute == Screen.Lobby.route,
             onClick = {

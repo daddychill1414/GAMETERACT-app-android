@@ -4,14 +4,20 @@ import com.gameteract.app.domain.model.Message
 import com.gameteract.app.domain.repository.ChatRepository
 import io.github.jan.supabase.annotations.SupabaseExperimental
 import io.github.jan.supabase.postgrest.postgrest
+import io.github.jan.supabase.postgrest.query.filter.FilterOperator
 import io.github.jan.supabase.realtime.channel
 import io.github.jan.supabase.realtime.postgresChangeFlow
 import io.github.jan.supabase.realtime.PostgresAction
-import io.github.jan.supabase.postgrest.query.filter.FilterOperator
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.long
+import kotlinx.serialization.json.longOrNull
 import java.util.UUID
 
 /**
@@ -23,23 +29,55 @@ class SupabaseChatRepository : ChatRepository {
 
     private val client = GameteractSupabase.client
 
+    /**
+     * Helper to safely extract a string from a JsonElement in Supabase Realtime records.
+     * Handles both quoted JSON strings and raw primitives.
+     */
+    private fun JsonElement?.asStringOrNull(): String? {
+        if (this == null) return null
+        return try {
+            this.jsonPrimitive.content
+        } catch (e: Exception) {
+            this.toString().trim('"')
+        }
+    }
+
+    /**
+     * Helper to safely extract a Long from a JsonElement in Supabase Realtime records.
+     */
+    private fun JsonElement?.asLongOrNull(): Long? {
+        if (this == null) return null
+        return try {
+            this.jsonPrimitive.longOrNull
+        } catch (e: Exception) {
+            this.toString().trim('"').toLongOrNull()
+        }
+    }
+
     @OptIn(SupabaseExperimental::class)
     override fun observeMessages(matchId: String): Flow<List<Message>> = callbackFlow {
         // Keep a local cache of messages, updated by Realtime events
         val messages = mutableListOf<Message>()
+        val knownIds = mutableSetOf<String>()
 
         // 1. Initial fetch of existing messages
-        val initial = client.postgrest
-            .from(SupabaseConstants.TABLE_MESSAGES)
-            .select {
-                filter {
-                    eq("match_id", matchId)
+        try {
+            val initial = client.postgrest
+                .from(SupabaseConstants.TABLE_MESSAGES)
+                .select {
+                    filter {
+                        eq("match_id", matchId)
+                    }
+                    order("timestamp", io.github.jan.supabase.postgrest.query.Order.ASCENDING)
                 }
-                order("timestamp", io.github.jan.supabase.postgrest.query.Order.ASCENDING)
-            }
-            .decodeList<Message>()
-        messages.addAll(initial)
-        trySend(messages.toList())
+                .decodeList<Message>()
+            messages.addAll(initial)
+            knownIds.addAll(initial.map { it.id })
+            trySend(messages.toList())
+        } catch (e: Exception) {
+            android.util.Log.e("ChatRepo", "Failed to fetch initial messages", e)
+            trySend(emptyList())
+        }
 
         // 2. Subscribe to Realtime INSERT events for new messages
         val channel = client.channel("chat-$matchId")
@@ -52,18 +90,18 @@ class SupabaseChatRepository : ChatRepository {
         val job = launch {
             insertFlow.collect { change ->
                 try {
-                    // Access the record JSON and decode it manually
                     val record = change.record
                     val newMessage = Message(
-                        id = record["id"]?.toString()?.trim('"') ?: "",
-                        matchId = record["match_id"]?.toString()?.trim('"') ?: "",
-                        senderId = record["sender_id"]?.toString()?.trim('"') ?: "",
-                        text = record["text"]?.toString()?.trim('"') ?: "",
-                        timestamp = record["timestamp"]?.toString()?.trim('"')?.toLongOrNull()
+                        id = record["id"].asStringOrNull() ?: UUID.randomUUID().toString(),
+                        matchId = record["match_id"].asStringOrNull() ?: matchId,
+                        senderId = record["sender_id"].asStringOrNull() ?: "",
+                        text = record["text"].asStringOrNull() ?: "",
+                        timestamp = record["timestamp"].asLongOrNull()
                             ?: System.currentTimeMillis()
                     )
-                    // Avoid duplicates
-                    if (messages.none { it.id == newMessage.id }) {
+                    // Avoid duplicates using the known IDs set
+                    if (newMessage.id !in knownIds) {
+                        knownIds.add(newMessage.id)
                         messages.add(newMessage)
                         trySend(messages.toList())
                     }
@@ -73,12 +111,23 @@ class SupabaseChatRepository : ChatRepository {
             }
         }
 
-        // Subscribe to the channel
-        channel.subscribe()
+        // Subscribe to the channel — block until subscription is confirmed
+        try {
+            channel.subscribe(blockUntilSubscribed = true)
+            android.util.Log.d("ChatRepo", "Realtime channel subscribed for match: $matchId")
+        } catch (e: Exception) {
+            android.util.Log.e("ChatRepo", "Failed to subscribe to realtime channel", e)
+        }
 
         awaitClose {
             job.cancel()
-            launch { channel.unsubscribe() }
+            launch {
+                try {
+                    channel.unsubscribe()
+                } catch (e: Exception) {
+                    android.util.Log.e("ChatRepo", "Failed to unsubscribe from channel", e)
+                }
+            }
         }
     }
 

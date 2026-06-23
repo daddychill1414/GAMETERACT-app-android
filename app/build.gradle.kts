@@ -99,7 +99,7 @@ dependencies {
     implementation(libs.supabase.realtime)
 
     // Ktor engine (required by Supabase SDK)
-    implementation(libs.ktor.client.android)
+    implementation(libs.ktor.client.okhttp)
 
     // Serialization
     implementation(libs.kotlinx.serialization.json)

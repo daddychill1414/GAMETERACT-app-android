@@ -13,19 +13,22 @@ import com.gameteract.app.domain.repository.AuthRepository
 import com.gameteract.app.domain.repository.ChatRepository
 import com.gameteract.app.domain.repository.MatchRepository
 import com.gameteract.app.domain.repository.ProfileRepository
+import com.gameteract.app.domain.repository.UnreadMessageRepository
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
 
 /**
  * ViewModel for the Chat screen.
  * Observes messages for a specific match in real-time.
+ * Marks the match as read when the user enters the chat.
  */
 class ChatViewModel(
     private val matchId: String,
     private val authRepository: AuthRepository = AppContainer.authRepository,
     private val chatRepository: ChatRepository = AppContainer.chatRepository,
     private val matchRepository: MatchRepository = AppContainer.matchRepository,
-    private val profileRepository: ProfileRepository = AppContainer.profileRepository
+    private val profileRepository: ProfileRepository = AppContainer.profileRepository,
+    private val unreadMessageRepository: UnreadMessageRepository = AppContainer.unreadMessageRepository
 ) : ViewModel() {
 
     val currentUserId: String? = authRepository.currentUserId
@@ -37,22 +40,39 @@ class ChatViewModel(
     var otherUserProfile by mutableStateOf<UserProfile?>(null)
         private set
 
+    // Set of optimistic message IDs pending server confirmation
+    private val optimisticIds = mutableSetOf<String>()
+
     init {
         loadOtherProfile()
         observeMessages()
+        markAsRead()
+    }
+
+    /**
+     * Marks this match conversation as read, clearing the unread badge.
+     */
+    private fun markAsRead() {
+        viewModelScope.launch {
+            unreadMessageRepository.markMatchAsRead(matchId)
+        }
     }
 
     private fun loadOtherProfile() {
         val uid = currentUserId ?: return
         viewModelScope.launch {
-            matchRepository.observeMatches(uid).collect { matches ->
+            try {
+                // Simple one-shot: collect the first emission from observeMatches and cancel
+                val matches = matchRepository.getMatchesOnce(uid)
                 val match = matches.find { it.matchId == matchId }
                 val otherId = match?.users?.find { it != uid }
-                if (otherId != null && otherUserProfile?.uid != otherId) {
+                if (otherId != null) {
                     profileRepository.getProfile(otherId).onSuccess { profile ->
                         otherUserProfile = profile
                     }
                 }
+            } catch (e: Exception) {
+                android.util.Log.e("ChatViewModel", "Failed to load other profile", e)
             }
         }
     }
@@ -61,8 +81,34 @@ class ChatViewModel(
         viewModelScope.launch {
             chatRepository.observeMessages(matchId)
                 .catch { /* handle error */ }
-                .collect { newMessages ->
-                    messages = newMessages
+                .collect { serverMessages ->
+                    // Merge server messages with any pending optimistic messages
+                    val serverIds = serverMessages.map { it.id }.toSet()
+
+                    // Remove optimistic messages that now have a server counterpart
+                    // Match by text + senderId since optimistic and server IDs differ
+                    val confirmedOptimistic = mutableSetOf<String>()
+                    for (optId in optimisticIds) {
+                        val optMsg = messages.find { it.id == optId } ?: continue
+                        val hasServerVersion = serverMessages.any { serverMsg ->
+                            serverMsg.senderId == optMsg.senderId &&
+                            serverMsg.text == optMsg.text &&
+                            serverMsg.matchId == optMsg.matchId
+                        }
+                        if (hasServerVersion) {
+                            confirmedOptimistic.add(optId)
+                        }
+                    }
+                    optimisticIds.removeAll(confirmedOptimistic)
+
+                    // Combine: server messages + remaining unconfirmed optimistic messages
+                    val remainingOptimistic = messages.filter { it.id in optimisticIds }
+                    messages = (serverMessages + remainingOptimistic)
+                        .distinctBy { it.id }
+                        .sortedBy { it.timestamp }
+
+                    // Mark as read whenever new messages arrive
+                    markAsRead()
                 }
         }
     }
@@ -80,13 +126,16 @@ class ChatViewModel(
         // Optimistically clear the input
         messageText = ""
 
+        val optimisticId = java.util.UUID.randomUUID().toString()
         val optimisticMessage = Message(
-            id = java.util.UUID.randomUUID().toString(),
+            id = optimisticId,
             matchId = matchId,
             senderId = uid,
             text = text,
             timestamp = System.currentTimeMillis()
         )
+        // Track this as an optimistic message
+        optimisticIds.add(optimisticId)
         // Add to local state immediately
         messages = messages + optimisticMessage
 

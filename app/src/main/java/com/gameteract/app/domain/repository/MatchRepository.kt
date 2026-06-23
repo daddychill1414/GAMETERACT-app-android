@@ -37,4 +37,24 @@ interface MatchRepository {
      * Gets a list of IDs for users that the given user has blocked or who have blocked the given user.
      */
     suspend fun getBlockedUserIds(userId: String): Result<Set<String>>
+
+    /**
+     * Returns user IDs that the current user swiped (left or right) within the given time window.
+     * Used for the 24-hour swipe cooldown — profiles swiped within the window are hidden from the stack.
+     *
+     * @param userId The current user's ID.
+     * @param withinMs Time window in milliseconds (e.g., 24 * 60 * 60 * 1000L for 24 hours).
+     */
+    suspend fun getRecentlySwipedIds(userId: String, withinMs: Long): Result<Set<String>>
+
+    /**
+     * Returns user IDs that the current user is already matched with.
+     * Matched users should never reappear in the swipe stack.
+     */
+    suspend fun getMatchedUserIds(userId: String): Result<Set<String>>
+
+    /**
+     * One-shot fetch of all matches for a user (no realtime subscription).
+     */
+    suspend fun getMatchesOnce(userId: String): List<Match>
 }

@@ -59,12 +59,27 @@ class StackViewModel(
         val uid = authRepository.currentUserId ?: return
 
         viewModelScope.launch {
+            // 1. Fetch blocked users
             val blockedIds = matchRepository.getBlockedUserIds(uid).getOrDefault(emptySet())
             
+            // 2. Fetch matched users (so we don't show them again)
+            val matchedIds = matchRepository.getMatchedUserIds(uid).getOrDefault(emptySet())
+
+            // 3. Fetch recently swiped users (24 hour cooldown)
+            // 24 hours * 60 minutes * 60 seconds * 1000 ms
+            val cooldownMs = 24 * 60 * 60 * 1000L
+            val recentSwipedIds = matchRepository.getRecentlySwipedIds(uid, cooldownMs).getOrDefault(emptySet())
+
+            // Pre-populate swipedIds with recently swiped so they don't appear
+            swipedIds = swipedIds + recentSwipedIds
+            
+            val excludedIds = blockedIds + matchedIds
+
+            // 4. Fetch discoverable profiles
             profileRepository.getDiscoverableProfiles(uid)
                 .catch { /* handle error silently for now */ }
                 .collect { discoveredProfiles ->
-                    profiles = discoveredProfiles.filter { it.uid !in blockedIds }
+                    profiles = discoveredProfiles.filter { it.uid !in excludedIds }
                     isLoading = false
                 }
         }

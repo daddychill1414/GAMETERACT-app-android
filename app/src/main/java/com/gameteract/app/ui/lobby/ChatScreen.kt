@@ -21,8 +21,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.Send
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -89,7 +89,7 @@ fun ChatScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     viewModel.otherUserProfile?.let { profile ->
                         Box {
-                            AvatarCircle(gamerTag = profile.gamerTag, size = 40.dp)
+                            AvatarCircle(gamerTag = profile.gamerTag, avatarUrl = profile.avatarUrl, size = 40.dp)
                             // Small online indicator overlapping the avatar
                             Box(
                                 modifier = Modifier
@@ -123,7 +123,7 @@ fun ChatScreen(
             },
             navigationIcon = {
                 IconButton(onClick = onNavigateBack) {
-                    Icon(Icons.Default.ArrowBack, contentDescription = "Back")
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                 }
             },
             actions = {
@@ -290,7 +290,7 @@ fun ChatScreen(
                     enabled = viewModel.messageText.isNotBlank()
                 ) {
                     Icon(
-                        Icons.Default.Send,
+                        Icons.AutoMirrored.Filled.Send,
                         contentDescription = "Send",
                         tint = if (viewModel.messageText.isNotBlank()) Color.White else TextMuted
                     )
